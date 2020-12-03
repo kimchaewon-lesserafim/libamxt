@@ -1,0 +1,90 @@
+libamxt (0.1.1) unstable; urgency=medium
+
+  * Updates makefiles
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 30 Nov 2020 15:36:40 +0000
+
+libamxt (0.1.0) unstable; urgency=medium
+
+  * Add variant move callback to tty variant
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 29 Nov 2020 15:50:09 +0000
+
+libamxt (0.0.10) unstable; urgency=medium
+
+- update readme
+- Fix debian package dependencies
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 17 Nov 2020 16:05:12 +0000
+
+libamxt (0.0.9) unstable; urgency=medium
+
+  * tty_write_raw - no resolving
+  * config option api tests
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 15 Nov 2020 12:02:23 +0000
+
+libamxt (0.0.8) unstable; urgency=medium
+
+  * Configuration variables
+  * Command line resolves configuration variables and environment variables
+  * Improve multi-line prompt support
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Fri, 13 Nov 2020 15:24:23 +0000
+
+libamxt (0.0.7) unstable; urgency=medium
+
+  * command parse tests
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Wed, 11 Nov 2020 16:48:21 +0000
+
+libamxt (0.0.6) unstable; urgency=medium
+
+  * Refactor parsing api
+  * Fixes install target
+  * Fixes package build
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 09 Nov 2020 16:19:42 +0000
+
+libamxt (0.0.5) unstable; urgency=medium
+
+  * Command parsing
+  * Refactor lib amxt
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 08 Nov 2020 20:45:23 +0000
+
+libamxt (0.0.4) unstable; urgency=medium
+
+  * Gitlab ci/cd - use templates
+  * Implementation - applies changes in api of amxc
+  * Makefile - parse version
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 24 Feb 2020 13:41:57 +0000
+
+libamxt (0.0.3) unstable; urgency=medium
+
+  * define colors
+  * write formatted string 
+  * Adds utility functions
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sat, 08 Feb 2020 19:00:20 +0000
+
+libamxt (0.0.2) unstable; urgency=medium
+
+  * Add utility functions
+  * Add tests for eventloop wrappers functions
+  * Add eventloop wrapper functions
+  * Add amxt_tty_t variant type
+  * Add history save and load functions
+  * Adds tests for eventloop wrappers functions
+  * Adds eventloop wrapper functions
+  * Makes it possible to change the output fd
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 05 Feb 2020 10:27:33 +0000
+
+libamxt (0.0.0) unstable; urgency=medium
+
+  * Initial version
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Wed, 15 Jan 2020 13:32:49 +0000
+ 

@@ -1,0 +1,10 @@
+variables:
+  UTEST_TEST_DIR: tests
+  UTEST_TEST_CMD: "make run"
+  UTEST_TEST_COV_CMD: "make coverage"
+  DOC_GEN_CMD: "make doc"
+  BUILD_DEPS: libamxc=1.0.1 libamxp=0.6.1
+  BUILD_TARGET: libamxt
+
+include:
+  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/master/ambiorix-default-pipeline.yml'

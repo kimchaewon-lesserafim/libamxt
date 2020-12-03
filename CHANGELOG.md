@@ -1,0 +1,106 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+
+## Release 0.1.1 - 2020-11-30(15:36:36 +0000)
+
+- Updates makefiles
+
+## Release 0.1.0 - 2020-11-29(15:49:59 +0000)
+
+### Changes 
+
+- Add variant move callback to tty variant
+
+## Release 0.0.10 - 2020-11-17(16:04:58 +0000)
+
+### Changes
+
+- update readme
+
+### Fixes
+
+- Fix debian package dependencies
+
+## Release 0.0.9 - 2020-11-15(12:02:09 +0000)
+
+### Changes
+
+- tty_write_raw - no resolving
+- config option api tests
+
+## Release 0.0.8 - 2020-11-13(15:24:19 +0000)
+
+### New
+
+- Configuration variables
+- Command line resolves configuration variables and environment variables
+
+### Changes
+
+- Improve multi-line prompt support
+
+## Release 0.0.7 - 2020-11-11(16:48:16 +0000)
+
+### New
+
+- command parse tests
+
+## Release 0.0.6 - 2020-11-09(16:19:24 +0000)
+
+### Changes
+
+- Refactor parsing api
+
+### Fixes
+
+- Fixes install target
+- Fixes package build
+
+## Release 0.0.5 - 2020-11-08(20:45:19 +0000)
+
+### New
+
+- Command parsing
+
+### Changes
+
+- Refactor lib amxt
+- Extend API and apply new code style
+
+## Release 0.0.4 - 2020-02-24(13:41:41 +0000)
+
+### Changes
+
+- Gitlab ci/cd - use templates
+- Implementation - applies changes in api of amxc
+- Makefile - parse version
+
+## Release 0.0.3 - 2020-02-08(18:56:46 +0000)
+
+### New
+
+- define colors
+- write formatted string 
+- Adds utility functions
+
+## Release 0.0.2 - 2020-02-05(10:26:59 +0000)
+
+## New
+
+- Add utility functions
+- Add tests for eventloop wrappers functions
+- Add eventloop wrapper functions
+- Add amxt_tty_t variant type
+- Add history save and load functions
+
+## Changes
+
+- Uses amxt_tty_t variant type when emitting signal
+- Makes it possible to change the output fd
