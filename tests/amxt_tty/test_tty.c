@@ -217,7 +217,6 @@ void test_tty_prompt(UNUSED void** state) {
 
 void test_tty_accessor_functions(UNUSED void** state) {
     assert_int_not_equal(amxt_tty_fd(NULL), 0);
-    assert_int_not_equal(amxt_tty_out_fd(NULL), 0);
     assert_ptr_equal(amxt_tty_il(NULL), NULL);
     assert_ptr_equal(amxt_tty_sigmngr(NULL), NULL);
     assert_ptr_equal(amxt_tty_history(NULL), NULL);

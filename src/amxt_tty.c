@@ -130,6 +130,7 @@ static int amxt_tty_init_signals(amxt_tty_t* const tty) {
     when_failed(amxp_sigmngr_add_signal(tty->sigmngr, "tty:close"), exit);
     when_failed(amxp_sigmngr_add_signal(tty->sigmngr, "tty:complete"), exit);
     when_failed(amxp_sigmngr_add_signal(tty->sigmngr, "tty:cmd-done"), exit);
+    when_failed(amxp_sigmngr_add_signal(tty->sigmngr, "tty:log"), exit);
 
     retval = 0;
 
@@ -206,7 +207,6 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     (*tty)->termios.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
     tcsetattr(fd, TCSANOW, &(*tty)->termios);
     (*tty)->tty_fd = fd;
-    (*tty)->out_fd = fd;
 
     retval = 0;
 
@@ -245,15 +245,11 @@ int amxt_tty_fd(const amxt_tty_t* const tty) {
     return tty == NULL ? -1 : tty->tty_fd;
 }
 
-int amxt_tty_out_fd(const amxt_tty_t* tty) {
-    return tty == NULL ? -1 : tty->out_fd;
-}
-
-int amxt_tty_set_out_fd(amxt_tty_t* const tty, int fd) {
+int amxt_tty_silent(amxt_tty_t* tty, bool silent) {
     int retval = -1;
     when_null(tty, exit);
 
-    tty->out_fd = fd;
+    tty->silent = silent;
 
     retval = 0;
 
@@ -301,11 +297,39 @@ int amxt_tty_show_prompt(const amxt_tty_t* const tty) {
 
     if(amxt_prompt_length(&tty->prompt) > 0) {
         char* prompt = amxt_prompt_get(&tty->prompt);
-        amxt_tty_write(tty,
-                       prompt,
-                       strlen(prompt));
+        amxt_tty_write_raw(tty,
+                           prompt,
+                           strlen(prompt));
         free(prompt);
     }
+
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+int amxt_tty_hide_prompt(const amxt_tty_t* const tty) {
+    int retval = -1;
+    char* prompt = NULL;
+    char* new_line = NULL;
+
+    when_null(tty, exit);
+
+    if(amxt_prompt_length(&tty->prompt) == 0) {
+        goto exit;
+    }
+
+    amxt_tty_line_clear(tty, amxt_clear_line_all);
+    prompt = amxt_prompt_get(&tty->prompt);
+    new_line = strchr(prompt, '\n');
+    while(new_line != NULL) {
+        amxt_tty_cursor_move(tty, 0, -1);
+        amxt_tty_line_clear(tty, amxt_clear_line_all);
+        new_line = strchr(new_line + 1, '\n');
+    }
+    amxt_tty_set_cursor_column(tty, 0);
+    free(prompt);
 
     retval = 0;
 
@@ -358,7 +382,16 @@ void amxt_tty_trigger_cmd(amxt_tty_t* const tty,
     text = amxc_string_get(cmd, 0);
 
     if((amxc_string_text_length(cmd) > 0) && add_history) {
-        amxt_hist_add(amxt_tty_history(tty), text);
+        amxt_hist_t* history = amxt_tty_history(tty);
+        if(amxt_hist_get_pos(history) != 0) {
+            amxt_hist_update(history, text);
+        } else {
+            if(amxt_hist_get_current(history) == NULL) {
+                amxt_hist_add(amxt_tty_history(tty), text);
+            } else if(strcmp(text, amxt_hist_get_current(history)) != 0) {
+                amxt_hist_add(amxt_tty_history(tty), text);
+            }
+        }
     }
 
     amxt_hist_set_pos(amxt_tty_history(tty), 0);
@@ -374,7 +407,6 @@ void amxt_tty_trigger_cmd(amxt_tty_t* const tty,
     amxt_tty_writef(tty, "${color.reset}");
     amxt_tty_write(tty, "\n", 1);
     amxp_sigmngr_trigger_signal(amxt_tty_sigmngr(tty), "tty:newline", &data);
-    amxt_tty_write(tty, "\n", 1);
     amxt_tty_writef(tty, "${color.reset}");
 
 exit:
@@ -390,9 +422,10 @@ ssize_t amxt_tty_write_raw(const amxt_tty_t* const tty,
     when_null(tty, exit);
     when_null(buf, exit);
     when_true(n == 0, exit);
-    when_true(tty->silent, exit);
 
-    ssize = write(tty->tty_fd, buf, n);
+    if(!tty->silent) {
+        ssize = write(tty->tty_fd, buf, n);
+    }
 
 exit:
     return ssize;
@@ -474,19 +507,15 @@ exit:
 ssize_t amxt_tty_errorf(amxt_tty_t* tty, const char* fmt, ...) {
     ssize_t retval = -1;
     va_list args;
-    bool silent = false;
 
     when_null(tty, exit);
     when_null(fmt, exit);
 
     amxt_tty_writef(tty, "${color.red}ERROR: ${color.reset}");
 
-    silent = tty->silent;
-    tty->silent = false;
     va_start(args, fmt);
     retval = amxt_tty_vwritef(tty, fmt, args);
     va_end(args);
-    tty->silent = silent;
 
 exit:
     return retval;
@@ -513,24 +542,19 @@ int amxt_tty_cursor_move(const amxt_tty_t* const tty,
                          const int hdelta,
                          const int vdelta) {
     int retval = -1;
-    char buf[64];
 
     when_null(tty, exit);
 
     if(hdelta > 0) {
-        snprintf(buf, 64, "\033[%dC", hdelta);
-        amxt_tty_write(tty, buf, strlen(buf));
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_RIGHT, hdelta);
     } else if(hdelta < 0) {
-        snprintf(buf, 64, "\033[%dD", -hdelta);
-        amxt_tty_write(tty, buf, strlen(buf));
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_LEFT, -hdelta);
     }
 
     if(vdelta > 0) {
-        snprintf(buf, 64, "\033[%dB", vdelta);
-        amxt_tty_write(tty, buf, strlen(buf));
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_DOWN, vdelta);
     } else if(vdelta < 0) {
-        snprintf(buf, 64, "\033[%dA", -vdelta);
-        amxt_tty_write(tty, buf, strlen(buf));
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_UP, -vdelta);
     }
 
     retval = 0;
@@ -542,11 +566,9 @@ exit:
 int amxt_tty_set_cursor_column(const amxt_tty_t* const tty,
                                const int col) {
     int retval = -1;
-    char buf[64];
 
     when_null(tty, exit);
-    snprintf(buf, 64, "\033[%dG", col);
-    amxt_tty_write(tty, buf, strlen(buf));
+    amxt_tty_writef(tty, AMXT_TTY_SET_COLUMN, col);
 
     retval = 0;
 
@@ -557,11 +579,9 @@ exit:
 int amxt_tty_line_clear(const amxt_tty_t* const tty,
                         const amxt_tty_clear_line_t code) {
     int retval = -1;
-    char buf[64];
 
     when_null(tty, exit);
-    snprintf(buf, 64, "\033[%dK", code);
-    amxt_tty_write(tty, buf, strlen(buf));
+    amxt_tty_writef(tty, AMXT_TTY_LINE_CLEAR, code);
 
     retval = 0;
 

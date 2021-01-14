@@ -79,6 +79,7 @@ int amxt_hist_init(amxt_hist_t* const hist) {
     when_failed(amxc_var_init(&hist->history), exit);
     when_failed(amxc_var_set_type(&hist->history, AMXC_VAR_ID_LIST), exit);
     hist->current_pos = 0;
+    hist->max = 20;
 
     retval = 0;
 
@@ -138,8 +139,15 @@ exit:
 int amxt_hist_add(amxt_hist_t* const hist, const char* text) {
     int retval = -1;
     amxc_var_t* var_txt = NULL;
+    size_t hist_size = 0;
     when_null(hist, exit);
 
+    hist_size = amxc_llist_size(&hist->history.data.vl);
+    if(hist_size >= hist->max) {
+        amxc_llist_it_t* last = amxc_llist_take_last(&hist->history.data.vl);
+        amxc_var_t* last_var = amxc_var_from_llist_it(last);
+        amxc_var_delete(&last_var);
+    }
     when_failed(amxc_var_new(&var_txt), exit);
     when_failed(amxc_var_set(cstring_t, var_txt, text), exit);
 

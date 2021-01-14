@@ -66,30 +66,31 @@ extern "C"
 {
 #endif
 
+#define AMXT_VP_ERROR_ARRAY     1
+#define AMXT_VP_ERROR_TABLE     2
+#define AMXT_VP_ERROR_COMPOSITE 3
+#define AMXT_VP_ERROR_KEY       4
+#define AMXT_VP_ERROR_TYPE      5
+#define AMXT_VP_ERROR_VALUE     6
+
+#define AMXT_VP_ARRAY           0x01
+#define AMXT_VP_TABLE           0x02
+#define AMXT_VP_COMPOSITE       0x04
+#define AMXT_VP_PRIMITIVE       0x08
+
 typedef struct _cmd_help {
     const char* cmd;
+    const char* usage;
     const char* brief;
     const char* desc;
+    const char** options;
 } amxt_cmd_help_t;
 
-amxc_string_split_status_t amxt_cmd_parse_line(char* txt,
-                                               size_t length,
-                                               amxc_var_t* parts,
-                                               const char** reason);
-
-char* amxt_cmd_pop_part(amxc_var_t* parts);
-char* amxt_cmd_pop_parts_until(amxc_var_t* parts, const char separators[]);
-char* amxt_cmd_take_last_part(amxc_var_t* parts);
-uint32_t amxt_cmd_last_part_size(amxc_var_t* parts);
-uint32_t amxt_cmd_count_parts(amxc_var_t* parts);
-
-int amxt_cmd_prepend_part(amxc_var_t* parts, const char* part);
-int amxt_cmd_append_part(amxc_var_t* parts, const char* part);
-
-char* amxt_cmd_pop_word(amxc_var_t* parts);
-char* amxt_cmd_take_last_word(amxc_var_t* parts);
-uint32_t amxt_cmd_last_word_size(amxc_var_t* parts);
-uint32_t amxt_cmd_count_words(amxc_var_t* parts);
+#include <amxt/amxt_cmd_parts.h>
+#include <amxt/amxt_cmd_words.h>
+#include <amxt/amxt_cmd_options.h>
+#include <amxt/amxt_cmd_parse.h>
+#include <amxt/amxt_cmd_complete.h>
 
 bool amxt_cmd_is_empty(amxc_var_t* parts);
 void amxt_cmd_remove_until(amxc_var_t* parts, const char* marker);
@@ -97,13 +98,15 @@ void amxt_cmd_triml(amxc_var_t* parts, const char sep);
 void amxt_cmd_trimr(amxc_var_t* parts, const char sep);
 void amxt_cmd_trim(amxc_var_t* parts, const char sep);
 uint32_t amxt_cmd_count_separators(amxc_var_t* parts, const char sep);
-int amxt_cmd_complete_path(const char* function_name,
-                           amxc_var_t* parts,
-                           amxc_var_t* words);
-
+int amxt_cmd_index(const char* cmd, amxt_cmd_help_t* help);
 void amxt_cmd_print_help(amxt_tty_t* tty,
                          amxt_cmd_help_t* help,
                          const char* cmd);
+
+void amxt_cmd_error_excess(amxt_tty_t* tty,
+                           amxc_var_t* args,
+                           const char* usage);
+
 #ifdef __cplusplus
 }
 #endif

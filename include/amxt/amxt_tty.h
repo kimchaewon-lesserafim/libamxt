@@ -104,6 +104,15 @@ extern "C"
 
 #define AMXT_TTY_RESET      "\033[0m"
 
+#define AMXT_TTY_MOVE_UP     "\033[%dA"
+#define AMXT_TTY_MOVE_DOWN   "\033[%dB"
+#define AMXT_TTY_MOVE_LEFT   "\033[%dD"
+#define AMXT_TTY_MOVE_RIGHT  "\033[%dC"
+
+#define AMXT_TTY_SET_COLUMN  "\033[%dG"
+
+#define AMXT_TTY_LINE_CLEAR  "\033[%dK"
+
 typedef void (* amxt_watcher_callback_fn_t) (int fd, void* priv);
 
 typedef void*(* amxt_new_fd_watcher_t) (void* el_priv,
@@ -127,7 +136,7 @@ typedef struct _amxt_el_funcs {
 typedef struct _amxt_tty {
     amxt_il_t il_buffer;
     int tty_fd;
-    int out_fd;
+    bool silent;
     struct termios orig_termios;
     struct termios termios;
     amxp_signal_mngr_t* sigmngr;
@@ -136,7 +145,6 @@ typedef struct _amxt_tty {
     void* el_priv;
     amxt_el_funcs_t* el_fns;
     void* priv;
-    bool silent;
     amxc_var_t config;
 } amxt_tty_t;
 
@@ -178,8 +186,7 @@ int amxt_tty_open(amxt_tty_t** tty, int fd);
 int amxt_tty_close(amxt_tty_t** tty);
 
 int amxt_tty_fd(const amxt_tty_t* const tty);
-int amxt_tty_out_fd(const amxt_tty_t* tty);
-int amxt_tty_set_out_fd(amxt_tty_t* const tty, int fd);
+int amxt_tty_silent(amxt_tty_t* const tty, bool silent);
 
 amxt_il_t* amxt_tty_il(amxt_tty_t* const tty);
 amxp_signal_mngr_t* amxt_tty_sigmngr(amxt_tty_t* const tty);
@@ -188,6 +195,7 @@ amxt_hist_t* amxt_tty_history(amxt_tty_t* const tty);
 amxt_prompt_t* amxt_tty_get_prompt(amxt_tty_t* const tty);
 int amxt_tty_set_prompt(amxt_tty_t* const tty, const char* prompt);
 int amxt_tty_show_prompt(const amxt_tty_t* const tty);
+int amxt_tty_hide_prompt(const amxt_tty_t* const tty);
 
 ssize_t amxt_tty_read(amxt_tty_t* const tty);
 void amxt_tty_trigger_cmd(amxt_tty_t* const tty,

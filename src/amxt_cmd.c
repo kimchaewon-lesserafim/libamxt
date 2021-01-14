@@ -79,463 +79,6 @@
 #include "amxt_priv.h"
 #include "amxt_assert.h"
 
-static amxc_string_split_status_t
-amxt_cmd_build_parts(amxc_llist_t* all, amxc_var_t* cmd_parts) {
-
-    amxc_string_split_status_t retval = AMXC_ERROR_STRING_SPLIT_INVALID_INPUT;
-
-    bool quotes = false;
-    bool shebang = false;
-    amxc_string_t str_part;
-
-    amxc_var_set_type(cmd_parts, AMXC_VAR_ID_LIST);
-    amxc_string_init(&str_part, 0);
-
-    amxc_llist_for_each(it, all) {
-        amxc_string_t* part = amxc_string_from_llist_it(it);
-        const char* txt_part = amxc_string_get(part, 0);
-
-        if(amxc_string_text_length(part) == 1) {
-            switch(txt_part[0]) {
-            case '"':
-            case '\'':
-                quotes = !quotes;
-                if(!quotes) {
-                    if(!amxc_string_is_empty(&str_part)) {
-                        amxc_string_trim(&str_part, NULL);
-                        amxc_var_add(cstring_t, cmd_parts, amxc_string_get(&str_part, 0));
-                        amxc_string_reset(&str_part);
-                    }
-                    shebang = false;
-                }
-                amxc_var_add(cstring_t, cmd_parts, txt_part);
-                break;
-            case '!':
-                if(!quotes) {
-                    amxc_string_append(&str_part, txt_part, amxc_string_text_length(part));
-                    shebang = true;
-                } else {
-                    amxc_string_append(&str_part, txt_part, amxc_string_text_length(part));
-                }
-                break;
-            case ' ':
-                if(!shebang) {
-                    amxc_var_add(cstring_t, cmd_parts, txt_part);
-                } else {
-                    shebang = false;
-                }
-                break;
-            default:
-                if(quotes || shebang) {
-                    amxc_string_append(&str_part, txt_part, amxc_string_text_length(part));
-                    if(shebang) {
-                        amxc_string_trim(&str_part, NULL);
-                        amxc_var_add(cstring_t, cmd_parts, amxc_string_get(&str_part, 0));
-                        amxc_string_reset(&str_part);
-                        shebang = false;
-                    }
-                } else {
-                    amxc_var_add(cstring_t, cmd_parts, txt_part);
-                }
-                break;
-            }
-        } else {
-            if(quotes || shebang) {
-                amxc_string_append(&str_part, txt_part, amxc_string_text_length(part));
-                if(shebang) {
-                    amxc_string_trim(&str_part, NULL);
-                    amxc_var_add(cstring_t, cmd_parts, amxc_string_get(&str_part, 0));
-                    amxc_string_reset(&str_part);
-                    shebang = false;
-                }
-            } else {
-                amxc_var_add(cstring_t, cmd_parts, txt_part);
-            }
-        }
-    }
-
-    if(amxc_string_text_length(&str_part) > 0) {
-        amxc_string_trim(&str_part, NULL);
-        amxc_var_add(cstring_t, cmd_parts, amxc_string_get(&str_part, 0));
-    }
-    amxc_string_clean(&str_part);
-
-    retval = AMXC_STRING_SPLIT_OK;
-
-    return retval;
-}
-
-static void amxt_cmd_build_path_file(amxc_var_t* parts,
-                                     amxc_string_t* path,
-                                     amxc_string_t* file) {
-    // clean-up
-    for(uint32_t count = amxt_cmd_count_separators(parts, ' ');
-        count > 0;
-        count--) {
-        amxt_cmd_remove_until(parts, " ");
-    }
-
-    for(uint32_t count = amxt_cmd_count_separators(parts, '/');
-        count > 0;
-        count--) {
-        amxc_string_join_var_until(path, parts, "", "/", true);
-        amxc_string_append(path, "/", 1);
-    }
-
-    amxc_string_join_var(file, parts, "");
-
-    if(amxc_string_is_empty(path)) {
-        amxc_string_setf(path, "./");
-    }
-}
-
-amxc_string_split_status_t amxt_cmd_parse_line(char* txt,
-                                               size_t length,
-                                               amxc_var_t* parts,
-                                               const char** reason) {
-    amxc_string_t temp;
-    amxc_string_split_status_t status = AMXC_STRING_SPLIT_OK;
-
-    amxc_string_init(&temp, 0);
-    amxc_string_push_buffer(&temp, txt, length + 1);
-
-    status = amxc_string_split(&temp, parts, amxt_cmd_build_parts, reason);
-
-    amxc_string_take_buffer(&temp);
-    amxc_string_clean(&temp);
-    return status;
-}
-
-char* amxt_cmd_pop_part(amxc_var_t* parts) {
-    char* word = NULL;
-
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-
-    amxc_var_for_each(part, parts) {
-        word = amxc_var_take(cstring_t, part);
-        if((strlen(word) == 1) && isspace(word[0])) {
-            free(word);
-            word = NULL;
-            amxc_var_delete(&part);
-            continue;
-        }
-        amxc_var_delete(&part);
-        break;
-    }
-
-exit:
-    return word;
-}
-
-char* amxt_cmd_pop_parts_until(amxc_var_t* parts, const char separators[]) {
-    char* word = NULL;
-    amxc_string_t txt;
-    size_t sep_count = separators == NULL ? 0 : strlen(separators);
-
-    amxc_string_init(&txt, 0);
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-
-    amxc_var_for_each(part, parts) {
-        word = amxc_var_take(cstring_t, part);
-        if(strlen(word) == 1) {
-            for(size_t i = 0; i < sep_count; i++) {
-                if(separators[i] == word[0]) {
-                    free(word);
-                    amxc_var_delete(&part);
-                    goto exit;
-                }
-            }
-        }
-        amxc_string_appendf(&txt, "%s", word);
-        free(word);
-        word = NULL;
-        amxc_var_delete(&part);
-    }
-
-exit:
-    amxc_string_trim(&txt, NULL);
-    word = amxc_string_take_buffer(&txt);
-    amxc_string_clean(&txt);
-    return word;
-}
-
-
-char* amxt_cmd_take_last_part(amxc_var_t* parts) {
-    char* txt = NULL;
-    uint32_t size = 0;
-    amxc_var_t* part = NULL;
-
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    when_true(amxc_llist_is_empty(&parts->data.vl), exit);
-
-    part = amxc_var_from_llist_it(amxc_llist_get_last(&parts->data.vl));
-    txt = amxc_var_take(cstring_t, part);
-    size = strlen(txt);
-    if((size == 1) && isspace(txt[0])) {
-        txt[0] = 0;
-    }
-
-    amxc_var_delete(&part);
-
-exit:
-    return txt;
-}
-
-uint32_t amxt_cmd_last_part_size(amxc_var_t* parts) {
-    uint32_t size = 0;
-    const char* txt = NULL;
-    amxc_var_t* part = NULL;
-
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    when_true(amxc_llist_is_empty(&parts->data.vl), exit);
-
-    part = amxc_var_from_llist_it(amxc_llist_get_last(&parts->data.vl));
-    txt = amxc_var_constcast(cstring_t, part);
-    size = strlen(txt);
-    if((size == 1) && isspace(txt[0])) {
-        size = 0;
-    }
-
-exit:
-    return size;
-}
-
-uint32_t amxt_cmd_count_parts(amxc_var_t* parts) {
-    uint32_t size = 0;
-
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    when_true(amxc_llist_is_empty(&parts->data.vl), exit);
-
-    size = amxc_llist_size(&parts->data.vl);
-
-exit:
-    return size;
-}
-
-int amxt_cmd_prepend_part(amxc_var_t* parts, const char* word) {
-    int retval = 0;
-    amxc_var_t* new_word = NULL;
-
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    when_true(word == NULL || *word == 0, exit);
-
-    amxc_var_new(&new_word);
-    amxc_var_set(cstring_t, new_word, word);
-
-    amxc_var_set_index(parts, 0, new_word, AMXC_VAR_FLAG_DEFAULT);
-
-    retval = 0;
-
-exit:
-    return retval;
-}
-
-int amxt_cmd_append_part(amxc_var_t* parts, const char* word) {
-    int retval = 0;
-
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    when_true(word == NULL || *word == 0, exit);
-
-    amxc_var_add(cstring_t, parts, word);
-
-    retval = 0;
-
-exit:
-    return retval;
-}
-
-char* amxt_cmd_pop_word(amxc_var_t* parts) {
-    amxc_string_t word;
-    bool done = false;
-    char* txt = NULL;
-    int brackets = 0;
-
-    amxc_string_init(&word, 0);
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    amxt_cmd_triml(parts, ' ');
-
-    amxc_var_for_each(part, parts) {
-        const char* str_part = amxc_var_constcast(cstring_t, part);
-        if(strlen(str_part) == 1) {
-            switch(str_part[0]) {
-            case '"':
-            case '\'':
-                amxc_var_delete(&part);
-                continue;
-                break;
-            case '[':
-            case '{':
-            case '(':
-                brackets++;
-                break;
-            case ']':
-            case '}':
-            case ')':
-                brackets--;
-                break;
-            case ' ':
-                if(brackets == 0) {
-                    done = true;
-                }
-                break;
-            }
-        }
-        if(done) {
-            amxc_var_delete(&part);
-            break;
-        }
-        amxc_string_appendf(&word, "%s", str_part);
-        amxc_var_delete(&part);
-    }
-
-exit:
-    txt = amxc_string_take_buffer(&word);
-    amxc_string_clean(&word);
-    return txt;
-}
-
-char* amxt_cmd_take_last_word(amxc_var_t* parts) {
-    amxc_string_t word;
-    bool done = false;
-    char* txt = NULL;
-    int brackets = 0;
-
-    amxc_string_init(&word, 0);
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-
-    amxc_var_for_each_reverse(part, parts) {
-        const char* str_part = amxc_var_constcast(cstring_t, part);
-        if(strlen(str_part) == 1) {
-            switch(str_part[0]) {
-            case '"':
-            case '\'':
-                amxc_var_delete(&part);
-                continue;
-                break;
-            case '[':
-            case '{':
-            case '(':
-                brackets--;
-                break;
-            case ']':
-            case '}':
-            case ')':
-                brackets++;
-                break;
-            case ' ':
-                if(brackets == 0) {
-                    done = true;
-                }
-                break;
-            }
-        }
-        if(done) {
-            amxc_var_delete(&part);
-            break;
-        }
-        amxc_string_prependf(&word, "%s", str_part);
-        amxc_var_delete(&part);
-    }
-
-exit:
-    txt = amxc_string_take_buffer(&word);
-    amxc_string_clean(&word);
-    return txt;
-}
-
-uint32_t amxt_cmd_last_word_size(amxc_var_t* parts) {
-    uint32_t size = 0;
-    amxc_string_t word;
-    bool done = false;
-    int brackets = 0;
-
-    amxc_string_init(&word, 0);
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-
-    amxc_var_for_each_reverse(part, parts) {
-        const char* str_part = amxc_var_constcast(cstring_t, part);
-        if(strlen(str_part) == 1) {
-            switch(str_part[0]) {
-            case '"':
-            case '\'':
-                continue;
-                break;
-            case '[':
-            case '{':
-            case '(':
-                brackets--;
-                break;
-            case ']':
-            case '}':
-            case ')':
-                brackets++;
-                break;
-            case ' ':
-                if(brackets == 0) {
-                    done = true;
-                }
-                break;
-            }
-        }
-        if(done) {
-            break;
-        }
-        amxc_string_appendf(&word, "%s", str_part);
-    }
-
-exit:
-    size = amxc_string_text_length(&word);
-    amxc_string_clean(&word);
-    return size;
-}
-
-uint32_t amxt_cmd_count_words(amxc_var_t* parts) {
-    int brackets = 0;
-    uint32_t count = 0;
-
-    when_null(parts, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    amxt_cmd_triml(parts, ' ');
-    when_true(amxc_llist_is_empty(&parts->data.vl), exit);
-
-    count = 1;
-    amxc_var_for_each(part, parts) {
-        const char* str_part = amxc_var_constcast(cstring_t, part);
-        if(strlen(str_part) == 1) {
-            switch(str_part[0]) {
-            case '[':
-            case '{':
-            case '(':
-                brackets++;
-                break;
-            case ']':
-            case '}':
-            case ')':
-                brackets--;
-                break;
-            case ' ':
-                if(brackets == 0) {
-                    count++;
-                }
-                break;
-            }
-        }
-    }
-
-exit:
-    return count;
-}
-
 bool amxt_cmd_is_empty(amxc_var_t* parts) {
     bool empty = true;
 
@@ -626,57 +169,26 @@ exit:
     return count;
 }
 
-int amxt_cmd_complete_path(AMXT_UNUSED const char* function_name,
-                           amxc_var_t* parts,
-                           amxc_var_t* words) {
-    DIR* dp;
-    struct dirent* ep;
-    amxc_string_t path;
-    amxc_string_t filename;
-    amxc_string_t comp_word;
+int amxt_cmd_index(const char* cmd, amxt_cmd_help_t* help) {
+    int len = 0;
+    int index = -1;
 
-    amxc_string_init(&path, 128);
-    amxc_string_init(&filename, 64);
-    amxc_string_init(&comp_word, 128);
+    when_null(cmd, exit);
+    when_null(help, exit);
 
-    when_null(parts, exit);
-    when_null(words, exit);
-    when_true(amxc_var_type_of(parts) != AMXC_VAR_ID_LIST, exit);
-    when_true(amxc_var_type_of(words) != AMXC_VAR_ID_LIST, exit);
-
-    amxt_cmd_build_path_file(parts, &path, &filename);
-
-    dp = opendir(amxc_string_get(&path, 0));
-    when_null(dp, exit);
-
-    for(ep = readdir(dp); ep; ep = readdir(dp)) {
-        if((strcmp(ep->d_name, ".") == 0) ||
-           ( strcmp(ep->d_name, "..") == 0)) {
-            continue;
-        }
-        if(ep->d_type == DT_DIR) {
-            amxc_string_setf(&comp_word, "%s%s/", amxc_string_get(&path, 0), ep->d_name);
-        } else {
-            amxc_string_setf(&comp_word, "%s%s", amxc_string_get(&path, 0), ep->d_name);
-        }
-        if(amxc_string_text_length(&filename) == 0) {
-            amxc_var_add(cstring_t, words, amxc_string_get(&comp_word, 0));
-            continue;
-        }
-        if(strncmp(ep->d_name,
-                   amxc_string_get(&filename, 0),
-                   amxc_string_text_length(&filename)) == 0) {
-
-            amxc_var_add(cstring_t, words, amxc_string_get(&comp_word, 0));
+    len = strlen(cmd);
+    for(index = 0; help[index].cmd != NULL; index++) {
+        if(strncmp(cmd, help[index].cmd, len) == 0) {
+            break;
         }
     }
-    closedir(dp);
+
+    if(help[index].cmd == NULL) {
+        index = -1;
+    }
 
 exit:
-    amxc_string_clean(&comp_word);
-    amxc_string_clean(&filename);
-    amxc_string_clean(&path);
-    return 0;
+    return index;
 }
 
 void amxt_cmd_print_help(amxt_tty_t* tty,
@@ -684,14 +196,40 @@ void amxt_cmd_print_help(amxt_tty_t* tty,
                          const char* cmd) {
     int len = cmd == NULL ? 0 : strlen(cmd);
 
+    when_null(tty, exit);
+    when_null(help, exit);
+
+    amxt_tty_writef(tty, "\n");
     for(int i = 0; help[i].cmd != NULL; i++) {
         if((cmd == NULL) || (strncmp(cmd, help[i].cmd, len) == 0)) {
-            amxt_tty_writef(tty, "${color.white}%s${color.reset} - %s\n",
-                            help[i].cmd, help[i].brief);
             if(cmd != NULL) {
-                amxt_tty_writef(tty, "\n");
+                amxt_tty_writef(tty, "%s\n", help[i].brief);
+                amxt_tty_writef(tty, "Usage: %s\n\n", help[i].usage);
                 amxt_tty_writef(tty, "%s\n", help[i].desc);
+            } else {
+                amxt_tty_writef(tty, "${color.white}%s${color.reset}\n\t%s\n\n",
+                                help[i].usage, help[i].brief);
             }
         }
     }
+
+exit:
+    return;
+}
+
+void amxt_cmd_error_excess(amxt_tty_t* tty,
+                           amxc_var_t* args,
+                           const char* usage) {
+    char* input = amxt_cmd_take_all(args);
+
+    when_null(tty, exit);
+    when_null(args, exit);
+
+    amxt_tty_errorf(tty, "Too many arguments - [%s]\n", input);
+    if(usage != NULL) {
+        amxt_tty_messagef(tty, "Usage: %s\n", usage);
+    }
+
+exit:
+    free(input);
 }

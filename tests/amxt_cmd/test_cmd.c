@@ -49,6 +49,29 @@
 
 #define UNUSED __attribute__((unused))
 
+static char input_data[128] = "";
+
+ssize_t __wrap_read(UNUSED int fd, void* buf, size_t count);
+ssize_t __wrap_write(UNUSED int fd, UNUSED void* buf, size_t count);
+int __wrap_isatty(UNUSED int fd);
+
+ssize_t __wrap_read(UNUSED int fd, void* buf, size_t count) {
+    size_t length = strlen(input_data);
+    ssize_t bytes = count < length ? count : length;
+    memcpy(buf, input_data, bytes);
+    return bytes;
+}
+
+ssize_t __wrap_write(UNUSED int fd, UNUSED void* buf, size_t count) {
+    ssize_t bytes = count;
+    return bytes;
+}
+
+int __wrap_isatty(UNUSED int fd) {
+    int istty = (int) mock();
+    return istty;
+}
+
 void test_can_parse_cmd_line(UNUSED void** state) {
     char* cmd = strdup("!addonn module cmd arg1 \"arg2a,ARG2b\" {param = 'text'}");
     amxc_var_t parts;
@@ -69,7 +92,7 @@ void test_can_parse_cmd_line(UNUSED void** state) {
         txt = amxt_cmd_pop_part(&parts);
     }
     free(txt);
-    assert_int_equal(count, 14);
+    assert_int_equal(count, 21);
     assert_true(amxt_cmd_is_empty(&parts));
     free(cmd);
 
@@ -88,7 +111,7 @@ void test_can_parse_cmd_line(UNUSED void** state) {
         txt = amxt_cmd_pop_part(&parts);
     }
     free(txt);
-    assert_int_equal(count, 4);
+    assert_int_equal(count, 5);
 
     cmd = strdup("'!'hallo");
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -421,6 +444,16 @@ void test_can_complete_path(UNUSED void** state) {
     amxc_var_set_type(&words, AMXC_VAR_ID_LIST);
     free(cmd);
 
+    cmd = strdup("hello test ./notexisting/");
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    amxt_cmd_complete_path("", &parts, &words);
+    assert_int_equal(amxc_var_type_of(&words), AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(&words.data.vl), 0);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&words);
+    amxc_var_set_type(&words, AMXC_VAR_ID_LIST);
+    free(cmd);
+
     amxt_cmd_complete_path("", NULL, &words);
     amxc_var_set_type(&parts, AMXC_VAR_ID_LIST);
     amxt_cmd_complete_path("", &parts, NULL);
@@ -448,4 +481,856 @@ void test_can_add_parts(UNUSED void** state) {
 
     free(cmd);
     amxc_var_clean(&parts);
+}
+
+void test_can_parse_short_options(UNUSED void** state) {
+    char* cmd = strdup("-io -p=232 -t Other data");
+    amxc_var_t parts;
+    amxc_var_t options;
+    char* txt = NULL;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&options);
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxc_var_type_of(&parts), AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 14);
+    assert_int_equal(amxt_cmd_count_words(&parts), 5);
+
+    assert_int_equal(amxt_cmd_get_options(&parts, &options, NULL), 0);
+
+    assert_non_null(GET_ARG(&options, "i"));
+    assert_non_null(GET_ARG(&options, "o"));
+    assert_non_null(GET_ARG(&options, "t"));
+    assert_non_null(GET_ARG(&options, "p"));
+    assert_int_equal(GET_UINT32(&options, "p"), 232);
+    assert_true(GET_BOOL(&options, "i"));
+    assert_true(GET_BOOL(&options, "o"));
+    assert_true(GET_BOOL(&options, "t"));
+
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 3);
+    assert_int_equal(amxt_cmd_count_words(&parts), 2);
+
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "Other");
+    free(txt);
+
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+}
+
+void test_short_options_with_value_fails_when_combined(UNUSED void** state) {
+    char* cmd = strdup("-iop=232 Other data");
+    amxc_var_t parts;
+    amxc_var_t options;
+    char* txt = NULL;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&options);
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_get_options(&parts, &options, NULL), 0);
+
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "-iop=232");
+    free(txt);
+
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+}
+
+void test_can_parse_long_options(UNUSED void** state) {
+    char* cmd = strdup("--all --text='hallo world' Other data");
+    amxc_var_t parts;
+    amxc_var_t options;
+    char* txt = NULL;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&options);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxc_var_type_of(&parts), AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 15);
+    assert_int_equal(amxt_cmd_count_words(&parts), 4);
+
+    assert_int_equal(amxt_cmd_get_options(&parts, &options, NULL), 0);
+
+    assert_non_null(GET_ARG(&options, "all"));
+    assert_non_null(GET_ARG(&options, "text"));
+
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 3);
+    assert_int_equal(amxt_cmd_count_words(&parts), 2);
+
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "Other");
+    free(txt);
+
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+}
+
+void test_can_pass_valid_options(UNUSED void** state) {
+    char* cmd = strdup("-pf --parameters=true --functions=true Other data");
+    const char* valid[] = { "p", "parameters", "f", "functions", NULL };
+    amxc_var_t parts;
+    amxc_var_t options;
+    char* txt = NULL;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&options);
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_get_options(&parts, &options, valid), 0);
+
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 3);
+    assert_int_equal(amxt_cmd_count_words(&parts), 2);
+
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "Other");
+    free(txt);
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    cmd = strdup("-p -o -f --functions=true Other data");
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_get_options(&parts, &options, valid), 0);
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "-o");
+    free(txt);
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    cmd = strdup("-p -o=111 -f --functions=true Other data");
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_get_options(&parts, &options, valid), 0);
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "-o=111");
+    free(txt);
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    cmd = strdup("--functions --instances -p Other data");
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_get_options(&parts, &options, valid), 0);
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "--instances");
+    free(txt);
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    cmd = strdup("--functions --instances=enabled -p Other data");
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_get_options(&parts, &options, valid), 0);
+    txt = amxt_cmd_pop_word(&parts);
+    assert_string_equal(txt, "--instances=enabled");
+    free(txt);
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+}
+
+void test_last_options_is_taken(UNUSED void** state) {
+    char* cmd = strdup("-pf --functions=true");
+    const char* valid[] = { "p", "parameters", "f", "functions", NULL };
+    amxc_var_t parts;
+    amxc_var_t options;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&options);
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_get_options(&parts, &options, valid), 0);
+
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 0);
+    assert_int_equal(amxt_cmd_count_words(&parts), 0);
+
+    assert_non_null(GET_ARG(&options, "functions"));
+
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+}
+
+void test_get_option_fails_with_invalid_input(UNUSED void** state) {
+    char* cmd = strdup("-pf --functions=true");
+    const char* valid[] = { "p", "parameters", "f", "functions", NULL };
+    amxc_var_t parts;
+    amxc_var_t options;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&options);
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_get_options(NULL, &options, valid), 0);
+    assert_int_not_equal(amxt_cmd_get_options(&parts, NULL, valid), 0);
+    assert_int_equal(amxt_cmd_get_options(&parts, &options, NULL), 0);
+
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 0);
+    assert_int_equal(amxt_cmd_count_words(&parts), 0);
+
+    assert_non_null(GET_ARG(&options, "functions"));
+    assert_non_null(GET_ARG(&options, "f"));
+    assert_non_null(GET_ARG(&options, "p"));
+
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+}
+
+void test_parse_option_print_errors(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("-f --parameters=true");
+    char* cmd2 = strdup("--functions=true");
+    const char* valid[] = { "f", "functions", NULL };
+    amxc_var_t parts;
+    amxc_var_t options;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&options);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_options(tty, &parts, &options, valid), 0);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_options(tty, &parts, &options, NULL), 0);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_options(NULL, &parts, &options, valid), 0);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd2, strlen(cmd2), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_options(tty, &parts, &options, valid), 0);
+    amxc_var_clean(&parts);
+    amxc_var_clean(&options);
+
+    assert_int_not_equal(amxt_cmd_parse_options(NULL, &parts, &options, valid), 0);
+    assert_int_not_equal(amxt_cmd_parse_options(tty, NULL, &options, valid), 0);
+    assert_int_not_equal(amxt_cmd_parse_options(tty, &parts, NULL, valid), 0);
+
+    free(cmd1);
+    free(cmd2);
+
+    amxt_tty_close(&tty);
+}
+
+void test_print_help(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    amxt_cmd_help_t help[] = {
+        {
+            .cmd = "show",
+            .usage = "show",
+            .brief = "Shows command history.",
+            .desc = "Print all commands in the commad history.\n"
+                "Most recent first, the oldest last\n",
+            .options = NULL
+        },
+        {
+            .cmd = "clear",
+            .usage = "clear",
+            .brief = "clear command history.",
+            .desc = "If the command history was saved to a file it can be restored with "
+                "'!history load <FILE>'",
+            .options = NULL
+        },
+        {
+            .cmd = "save",
+            .usage = "save <FILE>",
+            .brief = "Saves command history to a file.",
+            .desc = "Use '!history load <FILE>' to restore the command history at any point.",
+            .options = NULL
+        },
+        {
+            .cmd = "load",
+            .usage = "load <FILE>",
+            .brief = "Loads command history from a file.",
+            .desc = "This will overwrite the current command history.",
+            .options = NULL
+        },
+        { NULL, NULL, NULL, NULL, NULL },
+    };
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    amxt_cmd_print_help(tty, help, "show");
+    amxt_cmd_print_help(tty, help, NULL);
+    amxt_cmd_print_help(tty, NULL, "show");
+    amxt_cmd_print_help(NULL, help, "show");
+
+    amxt_tty_close(&tty);
+}
+
+void test_get_index(UNUSED void** state) {
+    amxt_cmd_help_t help[] = {
+        {
+            .cmd = "show",
+            .usage = "show",
+            .brief = "Shows command history.",
+            .desc = "Print all commands in the commad history.\n"
+                "Most recent first, the oldest last\n",
+            .options = NULL
+        },
+        {
+            .cmd = "clear",
+            .usage = "clear",
+            .brief = "clear command history.",
+            .desc = "If the command history was saved to a file it can be restored with "
+                "'!history load <FILE>'",
+            .options = NULL
+        },
+        {
+            .cmd = "save",
+            .usage = "save <FILE>",
+            .brief = "Saves command history to a file.",
+            .desc = "Use '!history load <FILE>' to restore the command history at any point.",
+            .options = NULL
+        },
+        {
+            .cmd = "load",
+            .usage = "load <FILE>",
+            .brief = "Loads command history from a file.",
+            .desc = "This will overwrite the current command history.",
+            .options = NULL
+        },
+        { NULL, NULL, NULL, NULL, NULL },
+    };
+
+    assert_int_equal(amxt_cmd_index("show", help), 0);
+    assert_int_equal(amxt_cmd_index("dummy", help), -1);
+    assert_int_equal(amxt_cmd_index(NULL, help), -1);
+    assert_int_equal(amxt_cmd_index("show", NULL), -1);
+    assert_int_equal(amxt_cmd_index("load", help), 3);
+}
+
+void test_can_complete_help(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("show");
+    amxt_cmd_help_t help[] = {
+        {
+            .cmd = "show",
+            .usage = "show",
+            .brief = "Shows command history.",
+            .desc = "Print all commands in the commad history.\n"
+                "Most recent first, the oldest last\n",
+            .options = NULL
+        },
+        {
+            .cmd = "clear",
+            .usage = "clear",
+            .brief = "clear command history.",
+            .desc = "If the command history was saved to a file it can be restored with "
+                "'!history load <FILE>'",
+            .options = NULL
+        },
+        {
+            .cmd = "save",
+            .usage = "save <FILE>",
+            .brief = "Saves command history to a file.",
+            .desc = "Use '!history load <FILE>' to restore the command history at any point.",
+            .options = NULL
+        },
+        {
+            .cmd = "load",
+            .usage = "load <FILE>",
+            .brief = "Loads command history from a file.",
+            .desc = "This will overwrite the current command history.",
+            .options = NULL
+        },
+        { NULL, NULL, NULL, NULL, NULL },
+    };
+    amxc_var_t parts;
+    amxc_var_t completed;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&completed);
+    amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    amxt_cmd_complete_help(&parts, help, &completed);
+    amxt_cmd_complete_help(NULL, help, &completed);
+    amxt_cmd_complete_help(&parts, NULL, &completed);
+    amxt_cmd_complete_help(&parts, help, NULL);
+
+    free(cmd);
+    amxc_var_clean(&completed);
+    amxc_var_clean(&parts);
+    amxt_tty_close(&tty);
+}
+
+void test_can_complete_options(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("--parameters=true --funct");
+    char* cmd2 = strdup("--parameters=true --test-opt");
+    const char* options[] = { "p", "parameters", "f", "functions", "test-option", NULL };
+    amxc_var_t parts;
+    amxc_var_t completed;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&completed);
+    amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, options, &completed), 2);
+    assert_int_equal(amxc_var_type_of(&completed), AMXC_VAR_ID_LIST);
+    assert_int_equal(amxt_cmd_complete_option(NULL, options, &completed), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, NULL, &completed), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, options, NULL), 0);
+    free(cmd1);
+    amxc_var_clean(&completed);
+    amxc_var_clean(&parts);
+
+    amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
+    assert_int_equal(amxt_cmd_parse_line(cmd2, strlen(cmd2), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, options, &completed), 2);
+    assert_int_equal(amxc_var_type_of(&completed), AMXC_VAR_ID_LIST);
+    assert_int_equal(amxt_cmd_complete_option(NULL, options, &completed), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, NULL, &completed), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, options, NULL), 0);
+    free(cmd2);
+    amxc_var_clean(&completed);
+    amxc_var_clean(&parts);
+
+    amxt_tty_close(&tty);
+}
+
+void test_complete_invalid_option(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("--parameters=true ---funct");
+    const char* options[] = { "parameters", "functions", NULL };
+    amxc_var_t parts;
+    amxc_var_t completed;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&completed);
+    amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, options, &completed), 3);
+
+    free(cmd);
+    amxc_var_clean(&completed);
+    amxc_var_clean(&parts);
+    amxt_tty_close(&tty);
+}
+
+void test_can_complete_option_value(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("--parameters=");
+    const char* options[] = { "parameters", "functions", NULL };
+    amxc_var_t parts;
+    amxc_var_t completed;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&completed);
+    amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_complete_option(&parts, options, &completed), 4);
+    assert_int_equal(amxc_var_type_of(&completed), AMXC_VAR_ID_LIST);
+
+    free(cmd);
+    amxc_var_clean(&completed);
+    amxc_var_clean(&parts);
+    amxt_tty_close(&tty);
+}
+
+void test_print_excess_args(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("-pf --functions=true");
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    amxt_cmd_error_excess(tty, &parts, NULL);
+    amxt_cmd_error_excess(tty, &parts, "TEST");
+    amxt_cmd_error_excess(NULL, &parts, "TEST");
+    amxt_cmd_error_excess(tty, NULL, "TEST");
+
+    free(cmd);
+    amxc_var_clean(&parts);
+    amxt_tty_close(&tty);
+}
+
+void test_can_parse_simple_table(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("{Param1 = 123, Param2 = true, Param3 = -123, Param4 = \"ABC\" }");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_TABLE, &values), 0);
+
+    assert_non_null(GET_ARG(&values, "Param1"));
+    assert_non_null(GET_ARG(&values, "Param2"));
+    assert_non_null(GET_ARG(&values, "Param3"));
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd);
+    amxt_tty_close(&tty);
+}
+
+void test_can_parse_simple_array(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("[123, true, -123, \"ABC\" ]");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_ARRAY, &values), 0);
+
+    assert_non_null(GETI_ARG(&values, 0));
+    assert_non_null(GETI_ARG(&values, 1));
+    assert_non_null(GETI_ARG(&values, 2));
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd);
+    amxt_tty_close(&tty);
+}
+
+void test_can_parse_composite_table(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("{Param1 = { Param1 = 1, Param2 = 2 }, Param2 = [ 1, 2 ] }");
+    amxc_var_t values;
+    amxc_var_t parts;
+    amxc_var_t* val = NULL;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_values(tty, &parts,
+                                           AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
+                                           &values), 0);
+
+    val = GET_ARG(&values, "Param1");
+    assert_non_null(val);
+    assert_int_equal(amxc_var_type_of(val), AMXC_VAR_ID_HTABLE);
+    val = GET_ARG(&values, "Param2");
+    assert_non_null(val);
+    assert_int_equal(amxc_var_type_of(val), AMXC_VAR_ID_LIST);
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd);
+    amxt_tty_close(&tty);
+}
+
+void test_can_parse_composite_array(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("[ { Param1 = 1, Param2 = 'A' }, [ 1, 'A' ] ]");
+    amxc_var_t values;
+    amxc_var_t parts;
+    amxc_var_t* val = NULL;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_values(tty, &parts,
+                                           AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
+                                           &values), 0);
+
+    val = GETI_ARG(&values, 0);
+    assert_non_null(val);
+    assert_int_equal(amxc_var_type_of(val), AMXC_VAR_ID_HTABLE);
+    val = GETI_ARG(&values, 1);
+    assert_non_null(val);
+    assert_int_equal(amxc_var_type_of(val), AMXC_VAR_ID_LIST);
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd);
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_fails_when_array_not_allowed(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("[123, true, -123]");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts, 0, &values), 0);
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd);
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_fails_when_table_not_allowed(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("{ P1 = 123, P2 = true, p3 = -123 }");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts, 0, &values), 0);
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd);
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_fails_when_missing_key(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("{ P1 = 123, = true, p3 = -123 }");
+    char* cmd2 = strdup("{ -123 }");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_TABLE, &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd2, strlen(cmd2), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_TABLE, &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd2);
+
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_when_missing_value(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("{ P1 = }");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_TABLE, &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_fails_when_no_equal(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("{ P1 [ 123, 666 ] }");
+    char* cmd2 = strdup("[ P1 { P1 = 123, P2 = 666 } ]");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts,
+                                               AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
+                                               &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd2, strlen(cmd2), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts,
+                                               AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
+                                               &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd2);
+
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_composite_fails_when_not_allowed(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("{ P1 = [ 123, 666 ] }");
+    char* cmd2 = strdup("[ P1 , { P1 = 123, P2 = 666 } ]");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts,
+                                               AMXT_VP_TABLE | AMXT_VP_ARRAY,
+                                               &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd2, strlen(cmd2), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts,
+                                               AMXT_VP_TABLE | AMXT_VP_ARRAY,
+                                               &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd2);
+
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_fails_when_key_in_array(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("[ P1 = \"aaa\" ]");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts,
+                                               AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
+                                               &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_fails_when_double_key(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("{ P1 = P2 = \"aaa\" }");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts,
+                                               AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
+                                               &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    amxt_tty_close(&tty);
+}
+
+void test_parsing_fails_when_not_array_or_table(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("false");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_not_equal(amxt_cmd_parse_values(tty, &parts,
+                                               AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
+                                               &values), 0);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    amxt_tty_close(&tty);
+}
+
+void test_can_parse_primitive(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("false");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_PRIMITIVE, &values), 0);
+    assert_int_equal(amxc_var_type_of(&values), AMXC_VAR_ID_BOOL);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    amxt_tty_close(&tty);
 }

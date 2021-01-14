@@ -1,3 +1,24 @@
+libamxt (0.1.3) unstable; urgency=medium
+
+  * Restrict history size
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 10 Jan 2021 20:25:32 +0000
+
+libamxt (0.1.2) unstable; urgency=medium
+
+  * Adds options to completion
+  * Parameter completion
+  * Logging
+  * Silent feature
+  * Step up version of libamxc and libamxp
+  * Re-organizes cmd function header files
+  * Improved value parsing
+  * Adds tests
+  * Changes amxt_cmd_pop_part implementation
+  * Adds option parsing
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 04 Jan 2021 11:29:47 +0000
+
 libamxt (0.1.1) unstable; urgency=medium
 
   * Updates makefiles

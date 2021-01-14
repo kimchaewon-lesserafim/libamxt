@@ -105,7 +105,7 @@ static int variant_tty_convert_to_null(amxc_var_t* const dest,
 static int variant_tty_convert_to_fd(amxc_var_t* const dest,
                                      const amxc_var_t* const src) {
     amxt_tty_t* tty = (amxt_tty_t*) src->data.data;
-    dest->data.fd = amxt_tty_out_fd(tty);
+    dest->data.fd = amxt_tty_fd(tty);
     return 0;
 }
 

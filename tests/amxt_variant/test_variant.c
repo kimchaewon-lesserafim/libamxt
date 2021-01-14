@@ -112,7 +112,6 @@ void test_variant_convert_to_fd(UNUSED void** state) {
     istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     assert_ptr_not_equal(tty, NULL);
-    assert_int_equal(amxt_tty_set_out_fd(tty, fileno(stdout)), 0);
 
     assert_ptr_equal(amxc_var_set(amxt_tty_t, &src_var, tty), 0);
     assert_int_equal(amxc_var_convert(&dst_var, &src_var, AMXC_VAR_ID_FD), 0);
@@ -123,7 +122,7 @@ void test_variant_convert_to_fd(UNUSED void** state) {
     assert_int_equal(amxc_var_convert(&dst_var, &src_var, AMXC_VAR_ID_ANY), 0);
     assert_int_equal(amxc_var_type_of(&dst_var), AMXC_VAR_ID_FD);
 
-    assert_int_equal(amxc_var_constcast(fd_t, &dst_var), fileno(stdout));
+    assert_int_equal(amxc_var_constcast(fd_t, &dst_var), fileno(stdin));
 
     amxc_var_clean(&src_var);
     amxc_var_clean(&dst_var);

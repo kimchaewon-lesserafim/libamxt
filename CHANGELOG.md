@@ -8,6 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.1.3 - 2021-01-10(20:25:25 +0000)
+
+### Changes
+
+- Restrict history size
+
+## Release 0.1.2 - 2021-01-04(11:29:37 +0000)
+
+### New
+
+- Adds options to completion
+- Parameter completion
+- Logging
+- Silent feature
+
+### Changes
+
+- Step up version of libamxc and libamxp
+- Re-organizes cmd function header files
+- Improved value parsing
+- Adds tests
+- Changes amxt_cmd_pop_part implementation
+- Adds option parsing
+
 ## Release 0.1.1 - 2020-11-30(15:36:36 +0000)
 
 - Updates makefiles
