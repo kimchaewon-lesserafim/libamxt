@@ -4,7 +4,7 @@ SRCDIR = $(realpath ../../src)
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
 INCDIR = $(realpath ../../include ../../include_priv ../include)
 
-HEADERS = $(wildcard $(INCDIR)/$(TARGET)/*.h)
+HEADERS = $(wildcard $(INCDIR)/amxt/*.h)
 SOURCES = $(wildcard $(SRCDIR)/amxt_*.c)
 
 CFLAGS += -Werror -Wall -Wextra \

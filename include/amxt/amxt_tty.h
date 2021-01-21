@@ -83,104 +83,11 @@ extern "C"
 #include <amxt/amxt_il.h>
 #include <amxt/amxt_history.h>
 #include <amxt/amxt_prompt.h>
-
-#define AMXT_TTY_BLACK      "\033[30m"
-#define AMXT_TTY_RED        "\033[31m"
-#define AMXT_TTY_GREEN      "\033[32m"
-#define AMXT_TTY_YELLOW     "\033[33m"
-#define AMXT_TTY_BLUE       "\033[34m"
-#define AMXT_TTY_MAGENTA    "\033[35m"
-#define AMXT_TTY_CYAN       "\033[36m"
-#define AMXT_TTY_WHITE      "\033[37m"
-
-#define AMXT_TTY_BRIGHT_BLACK      "\033[30;1m"
-#define AMXT_TTY_BRIGHT_RED        "\033[31;1m"
-#define AMXT_TTY_BRIGHT_GREEN      "\033[32;1m"
-#define AMXT_TTY_BRIGHT_YELLOW     "\033[33;1m"
-#define AMXT_TTY_BRIGHT_BLUE       "\033[34;1m"
-#define AMXT_TTY_BRIGHT_MAGENTA    "\033[35;1m"
-#define AMXT_TTY_BRIGHT_CYAN       "\033[36;1m"
-#define AMXT_TTY_BRIGHT_WHITE      "\033[37;1m"
-
-#define AMXT_TTY_RESET      "\033[0m"
-
-#define AMXT_TTY_MOVE_UP     "\033[%dA"
-#define AMXT_TTY_MOVE_DOWN   "\033[%dB"
-#define AMXT_TTY_MOVE_LEFT   "\033[%dD"
-#define AMXT_TTY_MOVE_RIGHT  "\033[%dC"
-
-#define AMXT_TTY_SET_COLUMN  "\033[%dG"
-
-#define AMXT_TTY_LINE_CLEAR  "\033[%dK"
-
-typedef void (* amxt_watcher_callback_fn_t) (int fd, void* priv);
-
-typedef void*(* amxt_new_fd_watcher_t) (void* el_priv,
-                                        int fd,
-                                        amxt_watcher_callback_fn_t fn,
-                                        void* priv);
-
-typedef void*(* amxt_new_signal_watcher_t) (void* el_priv,
-                                            int signal,
-                                            amxt_watcher_callback_fn_t fn,
-                                            void* priv);
-
-typedef int (* amxt_del_watcher_fn_t) (void* watcher);
-
-typedef struct _amxt_el_funcs {
-    amxt_new_fd_watcher_t new_fd_watcher;
-    amxt_new_signal_watcher_t new_signal_watcher;
-    amxt_del_watcher_fn_t delete_watcher;
-} amxt_el_funcs_t;
-
-typedef struct _amxt_tty {
-    amxt_il_t il_buffer;
-    int tty_fd;
-    bool silent;
-    struct termios orig_termios;
-    struct termios termios;
-    amxp_signal_mngr_t* sigmngr;
-    amxt_hist_t history;
-    amxt_prompt_t prompt;
-    void* el_priv;
-    amxt_el_funcs_t* el_fns;
-    void* priv;
-    amxc_var_t config;
-} amxt_tty_t;
-
-typedef enum _amxt_ctrl_key {
-    amxt_key_backspace,
-    amxt_key_delete,
-    amxt_key_left,
-    amxt_key_right,
-    amxt_key_home,
-    amxt_key_end,
-    amxt_key_up,
-    amxt_key_down,
-    amxt_key_insert,
-    amxt_key_page_up,
-    amxt_key_page_down,
-    amxt_key_tab,
-    amxt_key_newline,
-    amxt_key_eof,
-} amxt_ctrl_key_t;
-
-typedef enum _amxt_tty_clear_line {
-    amxt_clear_line_cursor_to_end,
-    amxt_clear_line_cursor_to_start,
-    amxt_clear_line_all,
-} amxt_tty_clear_line_t;
-
-typedef struct _amxt_ctrl_key_sequence {
-    char seq[10];
-    int seqlen;
-    amxt_ctrl_key_t key;
-} amxt_ctrl_key_sequence_t;
-
-#define GET_TTY(a) amxc_var_constcast(amxt_tty_t, GET_ARG(a, "tty"))
-
-typedef bool (* amxt_ctrl_key_handler_t) (amxt_tty_t* const tty,
-                                          const amxt_ctrl_key_t ctrl_key);
+#include <amxt/amxt_tty_types.h>
+#include <amxt/amxt_tty_prompt.h>
+#include <amxt/amxt_tty_input.h>
+#include <amxt/amxt_tty_output.h>
+#include <amxt/amxt_tty_config.h>
 
 int amxt_tty_open(amxt_tty_t** tty, int fd);
 int amxt_tty_close(amxt_tty_t** tty);
@@ -192,40 +99,22 @@ amxt_il_t* amxt_tty_il(amxt_tty_t* const tty);
 amxp_signal_mngr_t* amxt_tty_sigmngr(amxt_tty_t* const tty);
 amxt_hist_t* amxt_tty_history(amxt_tty_t* const tty);
 
-amxt_prompt_t* amxt_tty_get_prompt(amxt_tty_t* const tty);
-int amxt_tty_set_prompt(amxt_tty_t* const tty, const char* prompt);
-int amxt_tty_show_prompt(const amxt_tty_t* const tty);
-int amxt_tty_hide_prompt(const amxt_tty_t* const tty);
-
-ssize_t amxt_tty_read(amxt_tty_t* const tty);
-void amxt_tty_trigger_cmd(amxt_tty_t* const tty,
-                          amxc_string_t* cmd,
-                          bool add_history);
-
-ssize_t amxt_tty_write_raw(const amxt_tty_t* const tty,
-                           const char* buf,
-                           const size_t n);
-ssize_t amxt_tty_write(const amxt_tty_t* const tty, const char* buf, const size_t n);
-ssize_t amxt_tty_vwritef(const amxt_tty_t* tty, const char* fmt, va_list args);
-ssize_t amxt_tty_writef(const amxt_tty_t* tty, const char* fmt, ...);
-ssize_t amxt_tty_errorf(amxt_tty_t* tty, const char* fmt, ...);
-ssize_t amxt_tty_messagef(const amxt_tty_t* tty, const char* fmt, ...);
-
 int amxt_tty_cursor_move(const amxt_tty_t* const tty,
                          const int hdelta,
                          const int vdelta);
 int amxt_tty_set_cursor_column(const amxt_tty_t* const tty,
                                const int col);
+int amxt_tty_set_cursor_pos(const amxt_tty_t* const tty,
+                            const int col,
+                            const int row);
+int amxt_tty_get_cursor_column(const amxt_tty_t* const tty);
+int amxt_tty_get_cursor_row(const amxt_tty_t* const tty);
+
 int amxt_tty_line_clear(const amxt_tty_t* const tty,
                         const amxt_tty_clear_line_t code);
 
-// tty ctrl key input - implementation can be changed
-// just set your callback
-void amxt_tty_set_ctrl_key_cb(const amxt_ctrl_key_t key, amxt_ctrl_key_handler_t cb);
-
-amxc_var_t* amxt_tty_claim_config(amxt_tty_t* tty, const char* name);
-amxc_var_t* amxt_tty_get_config(amxt_tty_t* tty, const char* name);
-int amxt_tty_set_config(amxt_tty_t* tty, const char* name, amxc_var_t* value);
+int amxt_tty_get_width(void);
+int amxt_tty_get_height(void);
 
 bool amxt_is_valid_name(const char* name);
 

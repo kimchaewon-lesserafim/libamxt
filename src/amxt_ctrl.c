@@ -73,28 +73,35 @@
 
 // array of known control key sequences
 static amxt_ctrl_key_sequence_t control_key_sequence[] = {
-    {{127}, 1, amxt_key_backspace },
-    {{8}, 1, amxt_key_backspace },
-    {{27, 91, 51, 126}, 4, amxt_key_delete },
-    {{27, 91, 68}, 3, amxt_key_left },
-    {{27, 79, 68}, 3, amxt_key_left },
-    {{27, 91, 67}, 3, amxt_key_right },
-    {{27, 79, 67}, 3, amxt_key_right },
-    {{27, 79, 72}, 3, amxt_key_home },
-    {{27, 91, 72}, 3, amxt_key_home },
-    {{27, 91, 49, 126}, 4, amxt_key_home },
-    {{27, 79, 70}, 3, amxt_key_end },
-    {{27, 91, 70}, 3, amxt_key_end },
-    {{27, 91, 65}, 3, amxt_key_up },
-    {{27, 79, 65}, 3, amxt_key_up },
-    {{27, 91, 66}, 3, amxt_key_down },
-    {{27, 79, 66}, 3, amxt_key_down },
-    {{27, 91, 50, 126}, 4, amxt_key_insert },
-    {{27, 91, 53, 126}, 4, amxt_key_page_up },
-    {{27, 91, 54, 126}, 4, amxt_key_page_down },
-    {{9}, 1, amxt_key_tab },
-    {{10}, 1, amxt_key_newline },
-    {{4}, 1, amxt_key_eof },
+    {{0x7F}, 1, amxt_key_backspace },
+    {{0x08}, 1, amxt_key_backspace },
+    {{0x1b, 0x5b, 0x33, 0x7e}, 4, amxt_key_delete },
+    {{0x1b, 0x5b, 0x44}, 3, amxt_key_left },
+    {{0x1b, 0x4f, 0x44}, 3, amxt_key_ctrl_left },
+    {{0x1b, 0x5b, 0x31, 0x3b, 0x35, 0x43}, 6, amxt_key_ctrl_left },
+    {{0x1b, 0x5b, 0x43}, 3, amxt_key_right },
+    {{0x1b, 0x4f, 0x43}, 3, amxt_key_ctrl_right },
+    {{0x1b, 0x5b, 0x31, 0x3b, 0x35, 0x44}, 6, amxt_key_ctrl_right },
+    {{0x1b, 0x5b, 0x48}, 3, amxt_key_home },
+    {{0x1b, 0x5b, 0x31, 0x7e}, 4, amxt_key_home },
+    {{0x1b, 0x4f, 0x48}, 3, amxt_key_ctrl_home },
+    {{0x1b, 0x5b, 0x31, 0x3b, 0x35, 0x48}, 6, amxt_key_ctrl_home },
+    {{0x1b, 0x5b, 0x46}, 3, amxt_key_end },
+    {{0x1b, 0x5b, 0x34, 0x7e}, 4, amxt_key_end },
+    {{0x1b, 0x4f, 0x46}, 3, amxt_key_ctrl_end },
+    {{0x1b, 0x5b, 0x31, 0x3b, 0x35, 0x46}, 6, amxt_key_ctrl_end },
+    {{0x1b, 0x5b, 0x41}, 3, amxt_key_up },
+    {{0x1b, 0x4f, 0x41}, 3, amxt_key_ctrl_up },
+    {{0x1b, 0x5b, 0x31, 0x3b, 0x35, 0x41}, 6, amxt_key_ctrl_up },
+    {{0x1b, 0x5b, 0x42}, 3, amxt_key_down },
+    {{0x1b, 0x4f, 0x42}, 3, amxt_key_ctrl_down },
+    {{0x1b, 0x5b, 0x31, 0x3b, 0x35, 0x42}, 6, amxt_key_ctrl_down },
+    {{0x1b, 0x5b, 0x32, 0x7e}, 4, amxt_key_insert },
+    {{0x1b, 0x5b, 0x35, 0x7e}, 4, amxt_key_page_up },
+    {{0x1b, 0x5b, 0x36, 0x7e}, 4, amxt_key_page_down },
+    {{0x09}, 1, amxt_key_tab },
+    {{0x0a}, 1, amxt_key_newline },
+    {{0x04}, 1, amxt_key_eof },
 };
 
 static int control_key_sequence_len =
@@ -155,6 +162,9 @@ bool amxt_ctrl_key_backspace_del(amxt_tty_t* const tty,
     if(key == amxt_key_backspace) {
         amxt_il_remove_char(il, amxt_il_no_flags);
     } else {
+        if(hdelta == 0) {
+            goto exit;
+        }
         amxt_il_remove_char(il, amxt_il_keep_cursor_pos);
     }
 
@@ -173,6 +183,7 @@ bool amxt_ctrl_key_backspace_del(amxt_tty_t* const tty,
         amxt_tty_cursor_move(tty, -(hdelta), 0);
     }
 
+exit:
     // do not write the ctrl key sequence, all handled
     return false;
 }
@@ -209,7 +220,7 @@ bool amxt_ctrl_key_insert(amxt_tty_t* const tty,
     if(amxt_il_mode(il) == amxc_string_insert) {
         flags = amxc_string_overwrite;
     }
-    // toggle the input liine mode
+    // toggle the input line mode
     amxt_il_set_mode(il, flags);
 
     // do not write the ctrl key sequence, all handled

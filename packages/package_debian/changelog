@@ -1,3 +1,14 @@
+libamxt (0.1.4) unstable; urgency=medium
+
+  * Auto generate makefiles using build agnositc file (baf)
+  * Adds and updates control key sequences
+  * Re-organizes source files
+  * Only include objects in static library
+  * Do not auto-cast text between quotes
+  * Fixes seg-fault in amxt_tty_read
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 18 Jan 2021 17:46:40 +0000
+
 libamxt (0.1.3) unstable; urgency=medium
 
   * Restrict history size

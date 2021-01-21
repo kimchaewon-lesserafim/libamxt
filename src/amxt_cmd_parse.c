@@ -176,20 +176,25 @@ static int amxt_values_get_key(amxc_var_t* values,
 
 static int amxt_values_set(amxc_var_t* values,
                            const char* key,
-                           amxc_string_t* helper) {
+                           amxc_string_t* helper,
+                           bool is_string) {
     int rv = 0;
     const char* value = amxc_string_get(helper, 0);
     if(amxc_var_type_of(values) == AMXC_VAR_ID_HTABLE) {
         if(key != NULL) {
             amxc_var_t* data = amxc_var_add_key(cstring_t, values, key, value);
-            amxc_var_cast(data, AMXC_VAR_ID_ANY);
+            if(!is_string) {
+                amxc_var_cast(data, AMXC_VAR_ID_ANY);
+            }
             amxc_string_reset(helper);
         } else {
             rv = AMXT_VP_ERROR_KEY;
         }
     } else {
         amxc_var_t* data = amxc_var_add(cstring_t, values, value);
-        amxc_var_cast(data, AMXC_VAR_ID_ANY);
+        if(!is_string) {
+            amxc_var_cast(data, AMXC_VAR_ID_ANY);
+        }
         amxc_string_reset(helper);
     }
 
@@ -204,6 +209,7 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
     int rv = 0;
     char* part = NULL;
     char* key = NULL;
+    bool is_string = false;
     bool add_value = false;
 
     amxt_cmd_triml(args, ' ');
@@ -216,6 +222,7 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             break;
         case '\'':
         case '"':
+            is_string = true;
             break;
         case '[':
             rv = amxt_values_array_start(args, key, flags,
@@ -228,7 +235,7 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             break;
         case ']':
             if(add_value) {
-                rv = amxt_values_set(values, key, helper);
+                rv = amxt_values_set(values, key, helper, is_string);
                 amxt_cmd_triml(args, ' ');
             }
             goto exit;
@@ -246,24 +253,26 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
         case '}':
         case ')':
             if(add_value) {
-                rv = amxt_values_set(values, key, helper);
+                rv = amxt_values_set(values, key, helper, is_string);
                 amxt_cmd_triml(args, ' ');
             }
             goto exit;
             break;
         case '=':
+            is_string = false;
             rv = amxt_values_get_key(values, &key, helper);
             amxt_cmd_triml(args, ' ');
             when_failed(rv, exit);
             break;
         case ',':
             if(add_value) {
-                rv = amxt_values_set(values, key, helper);
+                rv = amxt_values_set(values, key, helper, is_string);
                 amxt_cmd_triml(args, ' ');
                 when_failed(rv, exit);
                 free(key);
                 key = NULL;
             }
+            is_string = false;
             add_value = false;
             break;
         default:
@@ -277,13 +286,15 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
 
     if(!amxc_string_is_empty(helper)) {
         if(amxc_var_type_of(values) == AMXC_VAR_ID_HTABLE) {
-            rv = amxt_values_set(values, key, helper);
+            rv = amxt_values_set(values, key, helper, is_string);
         } else if(amxc_var_type_of(values) == AMXC_VAR_ID_LIST) {
-            rv = amxt_values_set(values, key, helper);
+            rv = amxt_values_set(values, key, helper, is_string);
         } else if(((flags & AMXT_VP_PRIMITIVE) != 0) &&
                   ( amxc_var_type_of(values) == AMXC_VAR_ID_NULL)) {
             amxc_var_set(cstring_t, values, amxc_string_get(helper, 0));
-            amxc_var_cast(values, AMXC_VAR_ID_ANY);
+            if(!is_string) {
+                amxc_var_cast(values, AMXC_VAR_ID_ANY);
+            }
             amxc_string_reset(helper);
         } else {
             rv = AMXT_VP_ERROR_TYPE;

@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.1.4 - 2021-01-18(17:46:31 +0000)
+
+### New
+
+- Auto generate makefiles using build agnositc file (baf)
+
+### Changes
+
+- Adds and updates control key sequences
+- Re-organizes source files
+
+### Fixes
+
+- Only include objects in static library
+- Do not auto-cast text between quotes
+- Fixes seg-fault in amxt_tty_read
+
 ## Release 0.1.3 - 2021-01-10(20:25:25 +0000)
 
 ### Changes
