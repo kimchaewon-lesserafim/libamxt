@@ -1,3 +1,9 @@
+libamxt (0.1.6) unstable; urgency=medium
+
+  * Step-up versions of libamxc and libamxp for CI
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 14 Feb 2021 08:01:58 +0000
+
 libamxt (0.1.5) unstable; urgency=medium
 
   * Updates versions of libamxc,libamxp for CI/CD pipelines
