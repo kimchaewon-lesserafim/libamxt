@@ -1,3 +1,9 @@
+libamxt (0.1.7) unstable; urgency=medium
+
+  * Migrate to new licenses format (baf)
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 25 Feb 2021 13:30:00 +0000
+
 libamxt (0.1.6) unstable; urgency=medium
 
   * Step-up versions of libamxc and libamxp for CI
