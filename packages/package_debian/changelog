@@ -1,3 +1,9 @@
+libamxt (0.1.11) unstable; urgency=medium
+
+
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 08 Apr 2021 20:19:00 +0000
+
 libamxt (0.1.9) unstable; urgency=medium
 
   * Updates versions of libamxc and libamxp for CI/CD
@@ -12,7 +18,7 @@ libamxt (0.1.8) unstable; urgency=medium
 
 libamxt (0.1.7) unstable; urgency=medium
 
-  * Migrate to new licenses format (baf)
+
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 25 Feb 2021 13:30:00 +0000
 
@@ -30,7 +36,7 @@ libamxt (0.1.5) unstable; urgency=medium
 
 libamxt (0.1.4) unstable; urgency=medium
 
-  * Auto generate makefiles using build agnositc file (baf)
+
   * Adds and updates control key sequences
   * Re-organizes source files
   * Only include objects in static library

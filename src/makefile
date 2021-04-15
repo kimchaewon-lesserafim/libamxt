@@ -36,7 +36,7 @@ else
 	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
 endif
 
-LDFLAGS += -shared -fPIC -lamxc -lamxp
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxc -lamxp
 
 # targets
 all: $(TARGET_SO) $(TARGET_A)

@@ -242,7 +242,10 @@ int amxt_hist_save(const amxt_hist_t* const hist, const char* path_name) {
             close(fd);
             goto exit;
         }
-        write(fd, "\n", 1);
+        if(write(fd, "\n", 1) != 1) {
+            close(fd);
+            goto exit;
+        }
     }
 
     close(fd);
