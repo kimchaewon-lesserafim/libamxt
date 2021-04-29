@@ -70,6 +70,7 @@ amxt_prompt_t* amxt_tty_get_prompt(amxt_tty_t* const tty);
 int amxt_tty_set_prompt(amxt_tty_t* const tty, const char* prompt);
 int amxt_tty_show_prompt(const amxt_tty_t* const tty);
 int amxt_tty_hide_prompt(const amxt_tty_t* const tty);
+int amxt_tty_prompt_get_last_line_length(const amxt_tty_t* const tty);
 
 #ifdef __cplusplus
 }

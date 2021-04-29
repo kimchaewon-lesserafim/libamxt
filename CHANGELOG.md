@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.14 - 2021-04-23(18:34:06 +0000)
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+## Release v0.1.13 - 2021-04-21(08:57:18 +0000)
+
+### Fixes
+
+- Fixes multiline input
+- Fixes multiline input and history
+
 ## Release 0.1.12 - 2021-04-15(19:58:40 +0000)
 
 ### Changes

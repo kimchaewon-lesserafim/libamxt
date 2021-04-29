@@ -141,12 +141,25 @@ bool amxt_ctrl_key_noop(AMXT_UNUSED amxt_tty_t* const tty,
 bool amxt_ctrl_key_left_right(amxt_tty_t* const tty,
                               const amxt_ctrl_key_t key) {
     amxt_il_t* il = amxt_tty_il(tty);
+    int width = amxt_tty_get_width();
+    int extra = amxt_tty_prompt_get_last_line_length(tty);
     int cur_pos = amxt_il_cursor_pos(il);
-    // move the input line cursor position according to key stroke
-    int new_pos = amxt_il_move_cursor(il, key == amxt_key_left ? -1 : 1);
+    int new_pos = 0;
 
-    // only print ctrl key sequence when new input line cursor position
-    // is different then the previous input line cursor position
+    if(key == amxt_key_left) {
+        new_pos = amxt_il_move_cursor(il, -1);
+        if((width != 0) && ((new_pos + extra + 1) % width == 0)) {
+            amxt_tty_cursor_move(tty, width, -1);
+            return false;
+        }
+    } else {
+        new_pos = amxt_il_move_cursor(il, 1);
+        if((width != 0) && ((new_pos + extra) % width == 0)) {
+            amxt_tty_cursor_move(tty, -width, 1);
+            return false;
+        }
+    }
+
     return cur_pos != new_pos;
 }
 
@@ -154,34 +167,55 @@ bool amxt_ctrl_key_left_right(amxt_tty_t* const tty,
 bool amxt_ctrl_key_backspace_del(amxt_tty_t* const tty,
                                  const amxt_ctrl_key_t key) {
     amxt_il_t* il = amxt_tty_il(tty);
-    int current_pos = amxt_il_cursor_pos(il);
     int text_len = amxt_il_text_length(il, amxt_il_no_flags, 0);
-    int hdelta = text_len - current_pos;
+    int current_pos = amxt_il_cursor_pos(il);
+    int width = amxt_tty_get_width();
+    int extra = amxt_tty_prompt_get_last_line_length(tty);
+    int lines = 0;
 
     // up date the input line buffer according to key stroke
     if(key == amxt_key_backspace) {
+        if(current_pos == 0) {
+            goto exit;
+        }
         amxt_il_remove_char(il, amxt_il_no_flags);
     } else {
-        if(hdelta == 0) {
+        if((text_len - current_pos) == 0) {
             goto exit;
         }
         amxt_il_remove_char(il, amxt_il_keep_cursor_pos);
     }
 
+    while(current_pos + extra >= width) {
+        current_pos -= width;
+        lines -= 1;
+    }
+
     // move the tty cursor to beginning of input space
-    amxt_tty_cursor_move(tty, -current_pos, 0);
+    amxt_tty_cursor_move(tty, -current_pos, lines);
     // write the content of the input buffer
     amxt_tty_write_raw(tty,
                        amxt_il_text(il, amxt_il_no_flags, 0),
                        amxt_il_text_length(il, amxt_il_no_flags, 0));
+
     // followed by a space
     amxt_tty_write_raw(tty, " ", 1);
-    // set the tty cursor at the correct position
-    if(key == amxt_key_backspace) {
-        amxt_tty_cursor_move(tty, -(hdelta + 1), 0);
-    } else {
-        amxt_tty_cursor_move(tty, -(hdelta), 0);
+
+    lines = 0;
+    while(text_len + extra > width) {
+        text_len -= width;
+        lines -= 1;
     }
+
+    amxt_tty_cursor_move(tty, -text_len, lines);
+    current_pos = amxt_il_cursor_pos(il);
+    lines = 0;
+    while(current_pos + extra > width) {
+        current_pos -= width;
+        lines += 1;
+    }
+
+    amxt_tty_cursor_move(tty, current_pos, lines);
 
 exit:
     // do not write the ctrl key sequence, all handled
@@ -192,19 +226,27 @@ exit:
 bool amxt_ctrl_key_home_end(amxt_tty_t* const tty,
                             const amxt_ctrl_key_t key) {
     amxt_il_t* il = amxt_tty_il(tty);
+    int width = amxt_tty_get_width();
     int current_pos = amxt_il_cursor_pos(il);
+    int cursor_pos = current_pos;
     int text_len = amxt_il_text_length(il, amxt_il_no_flags, 0);
-    int hdelta = text_len - current_pos;
+    int extra = amxt_tty_prompt_get_last_line_length(tty);
+
+    // move to begin
+    while(cursor_pos + extra >= width) {
+        cursor_pos -= width;
+        amxt_tty_cursor_move(tty, 0, -1);
+    }
+    amxt_tty_cursor_move(tty, -cursor_pos, 0);
+    amxt_il_move_cursor(il, -current_pos);
 
     // move the input line cursor and the tty cursor according to key stroke
-    if(key == amxt_key_home) {
-        // move to position 0
-        amxt_tty_cursor_move(tty, -current_pos, 0);
-        amxt_il_move_cursor(il, -current_pos);
-    } else {
+    if(key == amxt_key_end) {
         // move to the end of input line
-        amxt_tty_cursor_move(tty, hdelta, 0);
-        amxt_il_move_cursor(il, hdelta);
+        amxt_tty_write_raw(tty,
+                           amxt_il_text(il, amxt_il_no_flags, 0),
+                           amxt_il_text_length(il, amxt_il_no_flags, 0));
+        amxt_il_move_cursor(il, text_len);
     }
 
     // do not write the ctrl key sequence, all handled
@@ -245,24 +287,43 @@ bool amxt_ctrl_key_down(amxt_tty_t* const tty,
     const char* txt = NULL;
     int length = 0;
     int il_length = amxt_il_text_length(il, amxt_il_no_flags, 0);
-    int il_pos = amxt_il_cursor_pos(il);
+
+    int current_pos = amxt_il_cursor_pos(il);
+    int width = amxt_tty_get_width();
+    int extra = amxt_tty_prompt_get_last_line_length(tty);
+    int lines = 0;
 
     if(il_length != 0) {
         txt = amxt_il_text(il, amxt_il_no_flags, 0);
         amxt_hist_update(hist, txt);
     }
 
+    while(current_pos + extra >= width) {
+        current_pos -= width;
+        lines -= 1;
+    }
+
+    // move the tty cursor to beginning of input space
+    amxt_tty_cursor_move(tty, -current_pos, lines);
+    amxt_tty_line_clear(tty, amxt_clear_line_cursor_to_end);
+    current_pos = il_length - width + extra;
+    while(current_pos > 0) {
+        amxt_tty_cursor_move(tty, 0, 1);
+        amxt_tty_line_clear(tty, amxt_clear_line_all);
+        current_pos -= width;
+    }
+    current_pos = il_length - width;
+    while(current_pos > 0) {
+        amxt_tty_cursor_move(tty, 0, -1);
+        current_pos -= width;
+    }
+
     amxt_il_reset(il);
     txt = amxt_hist_get_prev(hist);
     if(txt != NULL) {
         length = strlen(txt);
-        amxt_tty_cursor_move(tty, -il_pos, 0);
-        amxt_tty_line_clear(tty, amxt_clear_line_cursor_to_end);
         amxt_tty_write_raw(tty, txt, length);
         amxt_il_insert_block(il, txt, length);
-    } else {
-        amxt_tty_cursor_move(tty, -il_pos, 0);
-        amxt_tty_line_clear(tty, amxt_clear_line_cursor_to_end);
     }
 
     // do not write the ctrl key sequence, all handled
@@ -274,9 +335,12 @@ bool amxt_ctrl_key_up(amxt_tty_t* const tty,
     amxt_hist_t* hist = amxt_tty_history(tty);
     amxt_il_t* il = amxt_tty_il(tty);
     const char* txt = NULL;
-    int length = 0;
     int il_length = amxt_il_text_length(il, amxt_il_no_flags, 0);
-    int il_pos = amxt_il_cursor_pos(il);
+
+    int current_pos = amxt_il_cursor_pos(il);
+    int width = amxt_tty_get_width();
+    int extra = amxt_tty_prompt_get_last_line_length(tty);
+    int lines = 0;
 
     if(il_length != 0) {
         txt = amxt_il_text(il, amxt_il_no_flags, 0);
@@ -295,13 +359,32 @@ bool amxt_ctrl_key_up(amxt_tty_t* const tty,
         txt = amxt_hist_get_current(hist);
     }
 
+    while(current_pos + extra >= width) {
+        current_pos -= width;
+        lines -= 1;
+    }
+
+    // move the tty cursor to beginning of input space
+    amxt_tty_cursor_move(tty, -current_pos, lines);
+    amxt_tty_line_clear(tty, amxt_clear_line_cursor_to_end);
+    current_pos = il_length - width + extra;
+    while(current_pos > 0) {
+        amxt_tty_cursor_move(tty, 0, 1);
+        amxt_tty_line_clear(tty, amxt_clear_line_all);
+        current_pos -= width;
+    }
+    current_pos = il_length - width;
+    while(current_pos > 0) {
+        amxt_tty_cursor_move(tty, 0, -1);
+        current_pos -= width;
+    }
+
     if(txt != NULL) {
         amxt_il_reset(il);
-        length = strlen(txt);
-        amxt_tty_cursor_move(tty, -il_pos, 0);
-        amxt_tty_line_clear(tty, amxt_clear_line_cursor_to_end);
-        amxt_tty_write_raw(tty, txt, length);
-        amxt_il_insert_block(il, txt, length);
+        amxt_tty_write_raw(tty, txt, strlen(txt));
+        amxt_il_insert_block(il, txt, strlen(txt));
+    } else {
+        amxt_tty_write_raw(tty, amxt_il_text(il, amxt_il_no_flags, 0), il_length);
     }
 
     // do not write the ctrl key sequence, all handled

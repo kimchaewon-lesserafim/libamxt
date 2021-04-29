@@ -234,19 +234,27 @@ int amxt_tty_cursor_move(const amxt_tty_t* const tty,
                          const int hdelta,
                          const int vdelta) {
     int retval = -1;
+    int width = amxt_tty_get_width();
+    int calc_vdelta = vdelta;
+    int calc_hdelta = hdelta;
 
     when_null(tty, exit);
 
-    if(hdelta > 0) {
-        amxt_tty_writef(tty, AMXT_TTY_MOVE_RIGHT, hdelta);
-    } else if(hdelta < 0) {
-        amxt_tty_writef(tty, AMXT_TTY_MOVE_LEFT, -hdelta);
+    if((abs(calc_hdelta) > width) && (calc_hdelta < 0)) {
+        calc_vdelta = (abs(hdelta) / width) * -1;
+        calc_hdelta = (abs(hdelta) - (calc_vdelta * width)) * -1;
     }
 
-    if(vdelta > 0) {
-        amxt_tty_writef(tty, AMXT_TTY_MOVE_DOWN, vdelta);
-    } else if(vdelta < 0) {
-        amxt_tty_writef(tty, AMXT_TTY_MOVE_UP, -vdelta);
+    if(calc_hdelta > 0) {
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_RIGHT, calc_hdelta);
+    } else if(calc_hdelta < 0) {
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_LEFT, -calc_hdelta);
+    }
+
+    if(calc_vdelta > 0) {
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_DOWN, calc_vdelta);
+    } else if(calc_vdelta < 0) {
+        amxt_tty_writef(tty, AMXT_TTY_MOVE_UP, -calc_vdelta);
     }
 
     retval = 0;
@@ -353,16 +361,20 @@ exit:
 
 int amxt_tty_get_width(void) {
     struct winsize w;
-    ioctl(0, TIOCGWINSZ, &w);
-
-    return w.ws_col;
+    if(ioctl(0, TIOCGWINSZ, &w) != -1) {
+        return w.ws_col;
+    } else {
+        return 80;
+    }
 }
 
 int amxt_tty_get_height(void) {
     struct winsize w;
-    ioctl(0, TIOCGWINSZ, &w);
-
-    return w.ws_row;
+    if(ioctl(0, TIOCGWINSZ, &w) != -1) {
+        return w.ws_row;
+    } else {
+        return 25;
+    }
 }
 
 bool amxt_is_valid_name(const char* name) {

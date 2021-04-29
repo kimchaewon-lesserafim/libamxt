@@ -230,7 +230,9 @@ void amxt_tty_trigger_cmd(amxt_tty_t* const tty,
     if((amxc_string_text_length(cmd) > 0) && add_history) {
         amxt_hist_t* history = amxt_tty_history(tty);
         if(amxt_hist_get_pos(history) != 0) {
-            amxt_hist_update(history, text);
+            if(strcmp(text, amxt_hist_get_current(history)) != 0) {
+                amxt_hist_add(amxt_tty_history(tty), text);
+            }
         } else {
             if(amxt_hist_get_current(history) == NULL) {
                 amxt_hist_add(amxt_tty_history(tty), text);

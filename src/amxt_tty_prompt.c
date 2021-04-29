@@ -79,6 +79,43 @@
 #include "amxt_assert.h"
 #include "amxt_priv.h"
 
+static const char* escapes[] = {
+    AMXT_TTY_BLACK,
+    AMXT_TTY_RED,
+    AMXT_TTY_GREEN,
+    AMXT_TTY_YELLOW,
+    AMXT_TTY_BLUE,
+    AMXT_TTY_MAGENTA,
+    AMXT_TTY_CYAN,
+    AMXT_TTY_WHITE,
+    AMXT_TTY_BRIGHT_BLACK,
+    AMXT_TTY_BRIGHT_RED,
+    AMXT_TTY_BRIGHT_GREEN,
+    AMXT_TTY_BRIGHT_YELLOW,
+    AMXT_TTY_BRIGHT_BLUE,
+    AMXT_TTY_BRIGHT_MAGENTA,
+    AMXT_TTY_BRIGHT_CYAN,
+    AMXT_TTY_BRIGHT_WHITE,
+    AMXT_TTY_BG_BLACK,
+    AMXT_TTY_BG_RED,
+    AMXT_TTY_BG_GREEN,
+    AMXT_TTY_BG_YELLOW,
+    AMXT_TTY_BG_BLUE,
+    AMXT_TTY_BG_MAGENTA,
+    AMXT_TTY_BG_CYAN,
+    AMXT_TTY_BG_WHITE,
+    AMXT_TTY_RESET,
+    AMXT_TTY_MOVE_UP,
+    AMXT_TTY_MOVE_DOWN,
+    AMXT_TTY_MOVE_LEFT,
+    AMXT_TTY_MOVE_RIGHT,
+    AMXT_TTY_SET_COLUMN,
+    AMXT_TTY_SET_POS,
+    AMXT_TTY_GET_POS,
+    AMXT_TTY_LINE_CLEAR,
+    NULL
+};
+
 amxt_prompt_t* amxt_tty_get_prompt(amxt_tty_t* const tty) {
     return tty == NULL ? NULL : &tty->prompt;
 }
@@ -156,3 +193,40 @@ int amxt_tty_hide_prompt(const amxt_tty_t* const tty) {
 exit:
     return retval;
 }
+
+int amxt_tty_prompt_get_last_line_length(const amxt_tty_t* const tty) {
+    char* prompt = NULL;
+    char* new_line = NULL;
+    char* last_line = NULL;
+    int len = 0;
+    int ctrls = 0;
+
+    when_null(tty, exit);
+
+    if(amxt_prompt_length(&tty->prompt) == 0) {
+        goto exit;
+    }
+
+    prompt = amxt_prompt_get(&tty->prompt);
+    last_line = prompt;
+    new_line = strchr(prompt, '\n');
+    while(new_line != NULL) {
+        last_line = new_line + 1;
+        new_line = strchr(new_line + 1, '\n');
+    }
+    len = strlen(last_line);
+    for(int i = 0; i < len; i++) {
+        for(int j = 0; escapes[j] != NULL; j++) {
+            int l = strlen(escapes[j]);
+            if(strncmp(last_line + i, escapes[j], l) == 0) {
+                i += l;
+                ctrls += l;
+            }
+        }
+    }
+    free(prompt);
+
+exit:
+    return len - ctrls;
+}
+
