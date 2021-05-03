@@ -66,11 +66,10 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include <amxc/amxc_variant.h>
-
+#include <amxc/amxc.h>
 #include <amxt/amxt_history.h>
 
-#include <amxt_assert.h>
+#include "amxt_priv.h"
 
 int amxt_hist_init(amxt_hist_t* const hist) {
     int retval = -1;

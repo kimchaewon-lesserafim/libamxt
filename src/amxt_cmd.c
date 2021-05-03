@@ -77,7 +77,7 @@
 #include <amxt/amxt_cmd.h>
 
 #include "amxt_priv.h"
-#include "amxt_assert.h"
+
 
 bool amxt_cmd_is_empty(amxc_var_t* parts) {
     bool empty = true;

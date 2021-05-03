@@ -77,7 +77,6 @@
 #include <amxt/amxt_cmd.h>
 
 #include "amxt_priv.h"
-#include "amxt_assert.h"
 
 static void amxt_cmd_build_path_file(amxc_var_t* parts,
                                      amxc_string_t* path,
@@ -135,7 +134,7 @@ static void amxt_cmd_add_complete_options(const char* option,
     amxc_string_clean(&comp);
 }
 
-int amxt_cmd_complete_path(AMXT_UNUSED const char* const function_name,
+int amxt_cmd_complete_path(UNUSED const char* const function_name,
                            amxc_var_t* parts,
                            amxc_var_t* completed) {
     DIR* dp;

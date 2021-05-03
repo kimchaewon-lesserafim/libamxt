@@ -47,8 +47,7 @@
 
 #include "test_variant.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static int istty = 0;
 
 int __wrap_isatty(int fd);

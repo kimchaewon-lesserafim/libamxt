@@ -77,7 +77,7 @@
 #include <amxt/amxt_cmd.h>
 
 #include "amxt_priv.h"
-#include "amxt_assert.h"
+
 
 static int amxt_cmd_parse_values_impl(amxc_var_t* args,
                                       uint32_t flags,

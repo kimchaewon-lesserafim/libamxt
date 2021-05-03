@@ -45,8 +45,7 @@
 
 #include "test_il.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 void test_il_new_delete(UNUSED void** state) {
     amxt_il_t* il = NULL;
 

@@ -77,7 +77,7 @@
 #include <amxt/amxt_cmd.h>
 
 #include "amxt_priv.h"
-#include "amxt_assert.h"
+
 
 #define AMXT_OPTION_OK          0
 #define AMXT_OPTION_INVALID     1
@@ -179,7 +179,7 @@ exit:
 }
 
 static uint32_t amxt_option_build(const char* part,
-                                  AMXT_UNUSED uint32_t type,
+                                  UNUSED uint32_t type,
                                   amxc_var_t* options,
                                   amxc_string_t* option_name,
                                   amxc_var_t** option_value,

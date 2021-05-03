@@ -130,8 +130,8 @@ amxt_ctrl_key_sequence_t* amxt_is_ctrl_sequence(const char* buf) {
 }
 
 // ignore ctrl-key and do nothing
-bool amxt_ctrl_key_noop(AMXT_UNUSED amxt_tty_t* const tty,
-                        AMXT_UNUSED const amxt_ctrl_key_t key) {
+bool amxt_ctrl_key_noop(UNUSED amxt_tty_t* const tty,
+                        UNUSED const amxt_ctrl_key_t key) {
     return false;
 }
 
@@ -255,7 +255,7 @@ bool amxt_ctrl_key_home_end(amxt_tty_t* const tty,
 
 // handle insert key
 bool amxt_ctrl_key_insert(amxt_tty_t* const tty,
-                          AMXT_UNUSED const amxt_ctrl_key_t key) {
+                          UNUSED const amxt_ctrl_key_t key) {
     amxt_il_t* il = amxt_tty_il(tty);
     amxc_string_flags_t flags = amxc_string_insert;
 
@@ -271,7 +271,7 @@ bool amxt_ctrl_key_insert(amxt_tty_t* const tty,
 
 // handle enter key
 bool amxt_ctrl_key_new_line(amxt_tty_t* const tty,
-                            AMXT_UNUSED const amxt_ctrl_key_t key) {
+                            UNUSED const amxt_ctrl_key_t key) {
     amxt_il_t* il = amxt_tty_il(tty);
     amxt_tty_trigger_cmd(tty, &il->buffer, true);
     amxt_tty_show_prompt(tty);
@@ -281,7 +281,7 @@ bool amxt_ctrl_key_new_line(amxt_tty_t* const tty,
 }
 
 bool amxt_ctrl_key_down(amxt_tty_t* const tty,
-                        AMXT_UNUSED const amxt_ctrl_key_t key) {
+                        UNUSED const amxt_ctrl_key_t key) {
     amxt_hist_t* hist = amxt_tty_history(tty);
     amxt_il_t* il = amxt_tty_il(tty);
     const char* txt = NULL;
@@ -331,7 +331,7 @@ bool amxt_ctrl_key_down(amxt_tty_t* const tty,
 }
 
 bool amxt_ctrl_key_up(amxt_tty_t* const tty,
-                      AMXT_UNUSED const amxt_ctrl_key_t key) {
+                      UNUSED const amxt_ctrl_key_t key) {
     amxt_hist_t* hist = amxt_tty_history(tty);
     amxt_il_t* il = amxt_tty_il(tty);
     const char* txt = NULL;
@@ -393,7 +393,7 @@ bool amxt_ctrl_key_up(amxt_tty_t* const tty,
 
 // handle tab key
 bool amxt_ctrl_key_tab(amxt_tty_t* const tty,
-                       AMXT_UNUSED const amxt_ctrl_key_t key) {
+                       UNUSED const amxt_ctrl_key_t key) {
     amxt_il_t* il = amxt_tty_il(tty);
     const char* text = amxt_il_text(il, amxt_il_no_flags, 0);
     amxp_signal_mngr_t* sigmngr = amxt_tty_sigmngr(tty);

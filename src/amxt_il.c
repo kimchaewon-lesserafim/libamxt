@@ -63,7 +63,7 @@
 #include <amxc/amxc_string.h>
 #include <amxt/amxt_il.h>
 
-#include <amxt_assert.h>
+#include "amxt_priv.h"
 
 int amxt_il_new(amxt_il_t** il, const size_t size) {
     int retval = -1;

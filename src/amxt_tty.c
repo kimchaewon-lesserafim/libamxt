@@ -76,7 +76,7 @@
 #include <amxt/amxt_ctrl.h>
 #include <amxt/amxt_variant.h>
 
-#include "amxt_assert.h"
+
 #include "amxt_priv.h"
 
 static int amxt_tty_init_signals(amxt_tty_t* const tty) {

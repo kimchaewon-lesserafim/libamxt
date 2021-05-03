@@ -46,8 +46,7 @@
 
 #include "test_ctrl.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static char input_data[64] = "";
 static bool fail = false;
 

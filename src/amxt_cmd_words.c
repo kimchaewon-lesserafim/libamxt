@@ -77,7 +77,7 @@
 #include <amxt/amxt_cmd.h>
 
 #include "amxt_priv.h"
-#include "amxt_assert.h"
+
 
 char* amxt_cmd_pop_word(amxc_var_t* parts) {
     amxc_string_t word;

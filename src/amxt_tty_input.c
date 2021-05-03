@@ -76,7 +76,7 @@
 #include <amxt/amxt_ctrl.h>
 #include <amxt/amxt_variant.h>
 
-#include "amxt_assert.h"
+
 #include "amxt_priv.h"
 
 // array of callback functions for the ctrl keys

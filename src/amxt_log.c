@@ -66,7 +66,7 @@
 #include <amxt/amxt_tty.h>
 #include <amxt/amxt_log.h>
 
-#include "amxt_assert.h"
+
 #include "amxt_priv.h"
 
 static void amxt_log_remove_ctrl_sequences(amxc_string_t* text) {
@@ -103,16 +103,16 @@ static void amxt_log_remove_ctrl_sequences(amxc_string_t* text) {
     }
 }
 
-static void amxt_log_slot_newline(AMXT_UNUSED const char* const sig_name,
+static void amxt_log_slot_newline(UNUSED const char* const sig_name,
                                   const amxc_var_t* const data,
-                                  AMXT_UNUSED void* priv) {
+                                  UNUSED void* priv) {
     const char* line = GET_CHAR(data, "text");
     syslog(LOG_DAEMON | LOG_DEBUG, "> %s", line);
 }
 
-static void amxt_log_slot_output(AMXT_UNUSED const char* const sig_name,
+static void amxt_log_slot_output(UNUSED const char* const sig_name,
                                  const amxc_var_t* const data,
-                                 AMXT_UNUSED void* priv) {
+                                 UNUSED void* priv) {
     amxc_string_t log_text;
     amxc_llist_t lines;
     const char* text = amxc_var_constcast(cstring_t, data);
@@ -130,9 +130,9 @@ static void amxt_log_slot_output(AMXT_UNUSED const char* const sig_name,
     amxc_llist_clean(&lines, amxc_string_list_it_free);
 }
 
-static void amxt_log_slot(AMXT_UNUSED const char* const sig_name,
+static void amxt_log_slot(UNUSED const char* const sig_name,
                           const amxc_var_t* const data,
-                          AMXT_UNUSED void* priv) {
+                          UNUSED void* priv) {
 
     amxc_var_log(data);
 }

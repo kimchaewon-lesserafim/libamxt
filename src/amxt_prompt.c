@@ -65,7 +65,7 @@
 #include <amxc/amxc_string.h>
 #include <amxt/amxt_prompt.h>
 
-#include <amxt_assert.h>
+#include "amxt_priv.h"
 
 int amxt_prompt_init(amxt_prompt_t* const prompt) {
     int retval = -1;

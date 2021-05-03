@@ -47,8 +47,7 @@
 
 #include "test_cmd.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static char input_data[128] = "";
 
 ssize_t __wrap_read(UNUSED int fd, void* buf, size_t count);

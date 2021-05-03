@@ -72,7 +72,7 @@
 #include <amxt/amxt_tty.h>
 #include <amxt/amxt_ctrl.h>
 
-#include <amxt_assert.h>
+#include "amxt_priv.h"
 
 amxc_var_t* amxt_tty_claim_config(amxt_tty_t* tty,
                                   const char* name) {

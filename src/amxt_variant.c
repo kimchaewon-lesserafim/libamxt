@@ -66,8 +66,7 @@
 
 #include <amxt/amxt_variant.h>
 
-#include <amxt_assert.h>
-#include <amxt_priv.h>
+#include "amxt_priv.h"
 
 static int variant_tty_init(amxc_var_t* const var) {
     var->data.data = NULL;
@@ -97,7 +96,7 @@ static int variant_tty_move(amxc_var_t* const dest,
 }
 
 static int variant_tty_convert_to_null(amxc_var_t* const dest,
-                                       AMXT_UNUSED const amxc_var_t* const src) {
+                                       UNUSED const amxc_var_t* const src) {
     dest->data.data = NULL;
     return 0;
 }
@@ -168,11 +167,11 @@ static amxc_var_type_t variant_tty = {
     .name = AMXC_VAR_NAME_TTY
 };
 
-AMXT_CONSTRUCTOR(200) static void variant_tty_register(void) {
+CONSTRUCTOR_LVL(200) static void variant_tty_register(void) {
     amxc_var_register_type(&variant_tty);
 }
 
-AMXT_DESTRUCTOR(200) static void variant_tty_unregister(void) {
+DESTRUCTOR_LVL(200) static void variant_tty_unregister(void) {
     amxc_var_unregister_type(&variant_tty);
 }
 

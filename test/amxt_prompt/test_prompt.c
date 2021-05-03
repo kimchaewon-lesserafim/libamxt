@@ -45,8 +45,7 @@
 
 #include "test_prompt.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 void test_prompt_init_clean(UNUSED void** state) {
     amxt_prompt_t prompt;
 

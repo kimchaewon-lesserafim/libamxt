@@ -77,7 +77,7 @@
 #include <amxt/amxt_cmd.h>
 
 #include "amxt_priv.h"
-#include "amxt_assert.h"
+
 
 char* amxt_cmd_pop_part(amxc_var_t* parts) {
     char* txt = NULL;
