@@ -1,6 +1,6 @@
 variables:
   DOC_GEN_CMD: "make doc"
-  BUILD_DEPS: libamxc=1.0.14 libamxp=0.7.2
+  BUILD_DEPS: libamxc=1.0.14 libamxp=0.7.3
   BUILD_TARGET: libamxt
   PC_DOC_GEN: "off" 
 
