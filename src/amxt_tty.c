@@ -362,7 +362,7 @@ exit:
 int amxt_tty_get_width(void) {
     struct winsize w;
     if(ioctl(0, TIOCGWINSZ, &w) != -1) {
-        return w.ws_col;
+        return w.ws_col == 0 ? 80 : w.ws_col;
     } else {
         return 80;
     }
@@ -371,9 +371,9 @@ int amxt_tty_get_width(void) {
 int amxt_tty_get_height(void) {
     struct winsize w;
     if(ioctl(0, TIOCGWINSZ, &w) != -1) {
-        return w.ws_row;
+        return w.ws_row == 0 ? 24 : w.ws_row;
     } else {
-        return 25;
+        return 24;
     }
 }
 
