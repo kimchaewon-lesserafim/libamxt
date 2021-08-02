@@ -54,6 +54,9 @@ static int istty = 0;
 ssize_t __wrap_read(int fd, void* buf, size_t count);
 ssize_t __wrap_write(int fd, void* buf, size_t count);
 int __wrap_isatty(int fd);
+int __wrap_ttyname_r(int fd, char* buf, size_t buflen);
+int __wrap_open(const char* path, int oflag, int mode);
+int __real_open(const char* path, int oflag, int mode);
 
 ssize_t __wrap_read(UNUSED int fd, void* buf, size_t count) {
     if(fail) {
@@ -73,6 +76,19 @@ ssize_t __wrap_write(UNUSED int fd, UNUSED void* buf, size_t count) {
 
 int __wrap_isatty(UNUSED int fd) {
     return istty;
+}
+
+int __wrap_ttyname_r(UNUSED int fd, char* buf, size_t buflen) {
+    strncpy(buf, "/tmp/test_tty", buflen);
+
+    return 0;
+}
+
+int __wrap_open(const char* path, int oflag, int mode) {
+    if(strcmp(path, "/tmp/test_tty") == 0) {
+        return 0;
+    }
+    return __real_open(path, oflag, mode);
 }
 
 void test_can_claim_or_get_config_option(UNUSED void** state) {

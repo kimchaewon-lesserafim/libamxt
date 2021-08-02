@@ -53,6 +53,9 @@ static bool fail = false;
 ssize_t __wrap_read(int fd, void* buf, size_t count);
 ssize_t __wrap_write(int fd, void* buf, size_t count);
 int __wrap_isatty(int fd);
+int __wrap_ttyname_r(int fd, char* buf, size_t buflen);
+int __wrap_open(const char* path, int oflag, int mode);
+int __real_open(const char* path, int oflag, int mode);
 
 ssize_t __wrap_read(UNUSED int fd, void* buf, size_t count) {
     if(fail) {
@@ -74,10 +77,23 @@ int __wrap_isatty(UNUSED int fd) {
     return 1;
 }
 
+int __wrap_ttyname_r(UNUSED int fd, char* buf, size_t buflen) {
+    strncpy(buf, "/tmp/test_tty", buflen);
+
+    return 0;
+}
+
+int __wrap_open(const char* path, int oflag, int mode) {
+    if(strcmp(path, "/tmp/test_tty") == 0) {
+        return 0;
+    }
+    return __real_open(path, oflag, mode);
+}
+
 void test_tty_ctrl_noop(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     assert_false(amxt_ctrl_key_noop(tty, amxt_key_backspace));
 
     amxt_tty_close(&tty);
@@ -86,7 +102,7 @@ void test_tty_ctrl_noop(UNUSED void** state) {
 void test_tty_ctrl_left_right(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     assert_false(amxt_ctrl_key_left_right(tty, amxt_key_left));
     assert_false(amxt_ctrl_key_left_right(tty, amxt_key_right));
 
@@ -102,7 +118,7 @@ void test_tty_ctrl_left_right(UNUSED void** state) {
 void test_tty_ctrl_backspace_del(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     assert_false(amxt_ctrl_key_backspace_del(tty, amxt_key_backspace));
     assert_false(amxt_ctrl_key_backspace_del(tty, amxt_key_delete));
 
@@ -112,7 +128,7 @@ void test_tty_ctrl_backspace_del(UNUSED void** state) {
 void test_tty_ctrl_home_end(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     assert_false(amxt_ctrl_key_home_end(tty, amxt_key_home));
     assert_false(amxt_ctrl_key_home_end(tty, amxt_key_end));
 
@@ -123,7 +139,7 @@ void test_tty_ctrl_insert(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
     amxt_il_t* il = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     il = amxt_tty_il(tty);
     assert_false(amxt_ctrl_key_insert(tty, amxt_key_insert));
     assert_int_equal(amxt_il_set_mode(il, amxc_string_overwrite), 0);
@@ -136,7 +152,7 @@ void test_tty_ctrl_new_line(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
     amxt_hist_t* hist = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     hist = amxt_tty_history(tty);
     assert_ptr_not_equal(hist, NULL);
 
@@ -154,7 +170,7 @@ void test_tty_ctrl_new_line(UNUSED void** state) {
 void test_tty_ctrl_tab(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     assert_false(amxt_ctrl_key_tab(tty, amxt_key_tab));
 
     amxt_tty_close(&tty);
@@ -164,7 +180,7 @@ void test_tty_ctrl_up_down(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
     amxt_il_t* il = NULL;
 
-    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+    assert_int_equal(amxt_tty_open(&tty, -1), 0);
     il = amxt_tty_il(tty);
 
     strcpy(input_data, "Hello World");

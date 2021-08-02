@@ -54,6 +54,22 @@ static int istty = 0;
 ssize_t __wrap_read(int fd, void* buf, size_t count);
 ssize_t __wrap_write(int fd, void* buf, size_t count);
 int __wrap_isatty(int fd);
+int __wrap_ttyname_r(int fd, char* buf, size_t buflen);
+int __wrap_open(const char* path, int oflag, int mode);
+int __real_open(const char* path, int oflag, int mode);
+
+int __wrap_ttyname_r(UNUSED int fd, char* buf, size_t buflen) {
+    strncpy(buf, "/tmp/test_tty", buflen);
+
+    return 0;
+}
+
+int __wrap_open(const char* path, int oflag, int mode) {
+    if(strcmp(path, "/tmp/test_tty") == 0) {
+        return 0;
+    }
+    return __real_open(path, oflag, mode);
+}
 
 ssize_t __wrap_read(UNUSED int fd, void* buf, size_t count) {
     if(fail) {
@@ -83,10 +99,9 @@ static bool amxt_test_ctrl_key_noop(UNUSED amxt_tty_t* const tty,
 
 void test_tty_open_close(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
-    int fd = open("/tmp/test.txt", O_CREAT | O_APPEND);
+    int fd = open("/tmp/test.txt", O_CREAT | O_APPEND, S_IRWXU | S_IRWXG | S_IRWXO);
 
     assert_int_not_equal(amxt_tty_open(NULL, 0), 0);
-    assert_int_not_equal(amxt_tty_open(&tty, -1), 0);
     assert_ptr_equal(tty, NULL);
     assert_int_not_equal(amxt_tty_open(&tty, 15), 0);
     assert_ptr_equal(tty, NULL);
@@ -98,8 +113,8 @@ void test_tty_open_close(UNUSED void** state) {
     assert_ptr_not_equal(tty, NULL);
     assert_ptr_not_equal(amxt_tty_il(tty), NULL);
     assert_ptr_equal(amxt_tty_il(NULL), NULL);
-    assert_int_equal(tty->tty_fd, fileno(stdin));
-    assert_int_equal(amxt_tty_fd(tty), fileno(stdin));
+    assert_int_not_equal(tty->tty_fd, -1);
+    assert_int_not_equal(amxt_tty_fd(tty), -1);
     assert_int_equal(amxt_tty_fd(NULL), -1);
 
     amxt_tty_close(NULL);

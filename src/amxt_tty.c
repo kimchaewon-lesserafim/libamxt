@@ -58,6 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <sys/resource.h>
 
 #include <sys/ioctl.h>
@@ -68,6 +72,9 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <ctype.h>
+#include <errno.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -125,6 +132,55 @@ exit:
     return retval;
 }
 
+static int amxd_tty_try(int fd) {
+    int out_fd = -1;
+    char buffer[256];
+
+    when_false(isatty(fd), exit);
+
+    if(!ttyname_r(fd, buffer, sizeof(buffer))) {
+        do {
+            out_fd = open(buffer, O_RDWR | O_NOCTTY);
+        } while(out_fd == -1 && errno == EINTR);
+    }
+
+exit:
+    return out_fd;
+}
+
+static int amxt_tty_get_fd(void) {
+    int fd = -1;
+    char buffer[256];
+    char* path = NULL;
+
+    if(isatty(fileno(stderr))) {
+        fd = amxd_tty_try(fileno(stderr));
+    }
+    when_true(fd != -1, exit);
+
+    if(isatty(fileno(stdout))) {
+        fd = amxd_tty_try(fileno(stdout));
+    }
+    when_true(fd != -1, exit);
+
+    if(isatty(fileno(stdin))) {
+        fd = amxd_tty_try(fileno(stdin));
+    }
+    when_true(fd != -1, exit);
+
+    buffer[0] = '\0';
+    path = ctermid(buffer);
+    if((path != NULL) && (*path != 0)) {
+        do {
+            fd = open(path, O_RDWR | O_NOCTTY);
+        } while(fd == -1 && errno == EINTR);
+    }
+
+exit:
+    return fd;
+}
+
+
 void amxt_tty_resolve(amxc_string_t* txt, void* priv) {
     amxt_tty_t* tty = (amxt_tty_t*) priv;
     amxc_ts_t now;
@@ -144,11 +200,16 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     struct rlimit nofile = { 0, 0 };
 
     when_null(tty, exit);
+
+    if(fd == -1) {
+        fd = amxt_tty_get_fd();
+    } else {
+        fd = amxd_tty_try(fd);
+    }
+    when_true(fd == -1, exit);
     when_failed(getrlimit(RLIMIT_NOFILE, &nofile), exit);
     when_true((rlim_t) fd > nofile.rlim_max, exit);
     when_failed(fcntl(fd, F_GETFD), exit);
-
-    when_false(isatty(fd), exit);
 
     *tty = (amxt_tty_t*) calloc(1, sizeof(amxt_tty_t));
     when_null(*tty, exit);
@@ -193,6 +254,10 @@ int amxt_tty_close(amxt_tty_t** tty) {
     amxt_hist_clean(&(*tty)->history);
     amxp_sigmngr_delete(&(*tty)->sigmngr);
     amxt_prompt_clean(&(*tty)->prompt);
+
+    if((*tty)->tty_fd != -1) {
+        //close((*tty)->tty_fd);
+    }
 
     free(*tty);
     *tty = NULL;

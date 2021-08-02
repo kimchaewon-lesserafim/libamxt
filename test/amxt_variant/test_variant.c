@@ -51,6 +51,22 @@
 static int istty = 0;
 
 int __wrap_isatty(int fd);
+int __wrap_ttyname_r(int fd, char* buf, size_t buflen);
+int __wrap_open(const char* path, int oflag, int mode);
+int __real_open(const char* path, int oflag, int mode);
+
+int __wrap_ttyname_r(UNUSED int fd, char* buf, size_t buflen) {
+    strncpy(buf, "/tmp/test_tty", buflen);
+
+    return 0;
+}
+
+int __wrap_open(const char* path, int oflag, int mode) {
+    if(strcmp(path, "/tmp/test_tty") == 0) {
+        return 0;
+    }
+    return __real_open(path, oflag, mode);
+}
 
 int __wrap_isatty(UNUSED int fd) {
     return istty;
@@ -120,8 +136,6 @@ void test_variant_convert_to_fd(UNUSED void** state) {
 
     assert_int_equal(amxc_var_convert(&dst_var, &src_var, AMXC_VAR_ID_ANY), 0);
     assert_int_equal(amxc_var_type_of(&dst_var), AMXC_VAR_ID_FD);
-
-    assert_int_equal(amxc_var_constcast(fd_t, &dst_var), fileno(stdin));
 
     amxc_var_clean(&src_var);
     amxc_var_clean(&dst_var);
