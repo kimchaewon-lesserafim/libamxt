@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.26 - 2021-08-02(12:02:26 +0000)
+
+### Changes
+
+- Auto detect file descriptor of terminal
+
 ## Release v0.1.25 - 2021-07-09(08:26:17 +0000)
 
 ### Changes
