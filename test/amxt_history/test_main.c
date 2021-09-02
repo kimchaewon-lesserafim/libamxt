@@ -45,5 +45,5 @@ int main(void) {
         cmocka_unit_test(test_history_save_fail),
         cmocka_unit_test(test_history_load_fail),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-history", tests, NULL, NULL);
 }

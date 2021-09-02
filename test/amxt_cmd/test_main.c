@@ -74,5 +74,5 @@ int main(void) {
         cmocka_unit_test(test_parsing_fails_when_not_array_or_table),
         cmocka_unit_test(test_can_parse_primitive),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-cmd", tests, NULL, NULL);
 }

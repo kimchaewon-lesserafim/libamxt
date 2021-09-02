@@ -38,5 +38,5 @@ int main(void) {
         cmocka_unit_test(test_can_claim_or_get_config_option),
         cmocka_unit_test(test_can_set_config_option),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-config", tests, NULL, NULL);
 }

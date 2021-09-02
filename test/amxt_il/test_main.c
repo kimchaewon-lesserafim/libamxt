@@ -43,5 +43,5 @@ int main(void) {
         cmocka_unit_test(test_il_text),
         cmocka_unit_test(test_il_mode),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-input-line", tests, NULL, NULL);
 }

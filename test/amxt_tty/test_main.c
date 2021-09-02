@@ -45,5 +45,5 @@ int main(void) {
         cmocka_unit_test(test_tty_accessor_functions),
         cmocka_unit_test(test_tty_set_ctrl_key_cb),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-tty", tests, NULL, NULL);
 }

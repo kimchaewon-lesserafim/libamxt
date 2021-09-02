@@ -41,5 +41,5 @@ int main(void) {
         cmocka_unit_test(test_variant_take),
         cmocka_unit_test(test_variant_add),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-variant", tests, NULL, NULL);
 }

@@ -44,5 +44,5 @@ int main(void) {
         cmocka_unit_test(test_tty_ctrl_tab),
         cmocka_unit_test(test_tty_ctrl_up_down),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-ctrl", tests, NULL, NULL);
 }

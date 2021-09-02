@@ -39,5 +39,5 @@ int main(void) {
         cmocka_unit_test(test_prompt_set_get),
         cmocka_unit_test(test_prompt_set_resolver_fn),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxt-prompt", tests, NULL, NULL);
 }
