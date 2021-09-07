@@ -1,3 +1,10 @@
+libamxt (0.1.28) unstable; urgency=medium
+
+  * Generate junit xml files with unit-tests
+  * Issue: ambiorix/libraries/libamxt#6 Generate junit xml files with unit-tests
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 07 Sep 2021 05:12:10 +0000
+
 libamxt (0.1.27) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml

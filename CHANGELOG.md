@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.28 - 2021-09-07(05:12:10 +0000)
+
+### Other
+
+- Generate junit xml files with unit-tests
+- Issue: ambiorix/libraries/libamxt#6 Generate junit xml files with unit-tests
+
 ## Release v0.1.27 - 2021-08-23(10:33:22 +0000)
 
 ### Changes
