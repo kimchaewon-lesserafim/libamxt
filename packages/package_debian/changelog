@@ -1,3 +1,9 @@
+libamxt (0.1.29) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 23 Sep 2021 09:40:12 +0000
+
 libamxt (0.1.28) unstable; urgency=medium
 
   * Generate junit xml files with unit-tests
