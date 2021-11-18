@@ -125,7 +125,7 @@ ssize_t amxt_tty_write_raw(const amxt_tty_t* const tty,
     when_true(n == 0, exit);
 
     if(!tty->silent) {
-        ssize = write(tty->tty_fd, buf, n);
+        ssize = write(STDOUT_FILENO, buf, n);
     }
 
 exit:
