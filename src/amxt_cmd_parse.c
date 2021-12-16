@@ -222,9 +222,18 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             break;
         case '\'':
         case '"':
-            is_string = true;
+            if(is_string) {
+                is_string = false;
+            } else {
+                amxc_string_reset(helper);
+                is_string = true;
+            }
             break;
         case '[':
+            if(is_string) {
+                amxc_string_appendf(helper, "%s", part);
+                break;
+            }
             rv = amxt_values_array_start(args, key, flags,
                                          values, helper, parsed);
             when_failed(rv, exit);
@@ -234,6 +243,10 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             key = NULL;
             break;
         case ']':
+            if(is_string) {
+                amxc_string_appendf(helper, "%s", part);
+                break;
+            }
             if(add_value) {
                 rv = amxt_values_set(values, key, helper, is_string);
                 amxt_cmd_triml(args, ' ');
@@ -242,6 +255,10 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             break;
         case '{':
         case '(':
+            if(is_string) {
+                amxc_string_appendf(helper, "%s", part);
+                break;
+            }
             rv = amxt_values_table_start(args, key, flags,
                                          values, helper, parsed);
             when_failed(rv, exit);
@@ -252,6 +269,10 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             break;
         case '}':
         case ')':
+            if(is_string) {
+                amxc_string_appendf(helper, "%s", part);
+                break;
+            }
             if(add_value) {
                 rv = amxt_values_set(values, key, helper, is_string);
                 amxt_cmd_triml(args, ' ');
@@ -259,12 +280,20 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             goto exit;
             break;
         case '=':
+            if(is_string) {
+                amxc_string_appendf(helper, "%s", part);
+                break;
+            }
             is_string = false;
             rv = amxt_values_get_key(values, &key, helper);
             amxt_cmd_triml(args, ' ');
             when_failed(rv, exit);
             break;
         case ',':
+            if(is_string) {
+                amxc_string_appendf(helper, "%s", part);
+                break;
+            }
             if(add_value) {
                 rv = amxt_values_set(values, key, helper, is_string);
                 amxt_cmd_triml(args, ' ');

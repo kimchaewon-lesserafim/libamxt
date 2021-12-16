@@ -67,5 +67,6 @@ void test_parsing_fails_when_key_in_array(void** state);
 void test_parsing_fails_when_double_key(void** state);
 void test_parsing_fails_when_not_array_or_table(void** state);
 void test_can_parse_primitive(void** state);
+void test_can_get_values(void** state);
 
 #endif // __TEST_CMD_H__

@@ -1091,6 +1091,7 @@ void test_can_parse_composite_array(UNUSED void** state) {
                                            AMXT_VP_TABLE | AMXT_VP_ARRAY | AMXT_VP_COMPOSITE,
                                            &values), 0);
 
+    amxc_var_dump(&values, STDOUT_FILENO);
     val = GETI_ARG(&values, 0);
     assert_non_null(val);
     assert_int_equal(amxc_var_type_of(val), AMXC_VAR_ID_HTABLE);
@@ -1343,6 +1344,31 @@ void test_can_parse_primitive(UNUSED void** state) {
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
     assert_int_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_PRIMITIVE, &values), 0);
     assert_int_equal(amxc_var_type_of(&values), AMXC_VAR_ID_BOOL);
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    amxt_tty_close(&tty);
+}
+
+void test_can_get_values(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("'{\"a\":123,\"b\":true}'");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_get_values(&parts, AMXT_VP_PRIMITIVE, &values), 0);
+    assert_int_equal(amxc_var_type_of(&values), AMXC_VAR_ID_CSTRING);
+
+    assert_string_equal(amxc_var_constcast(cstring_t, &values), "{\"a\":123,\"b\":true}");
+
     amxc_var_clean(&values);
     amxc_var_clean(&parts);
     free(cmd1);
