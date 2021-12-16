@@ -1,3 +1,9 @@
+libamxt (0.1.37) unstable; urgency=medium
+
+  * Command value parser ignores single or double quotes for values
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 16 Dec 2021 16:40:26 +0000
+
 libamxt (0.1.36) unstable; urgency=medium
 
 

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.37 - 2021-12-16(16:40:26 +0000)
+
+### Fixes
+
+- Command value parser ignores single or double quotes for values
+
 ## Release v0.1.36 - 2021-11-18(10:19:51 +0000)
 
 ## Release v0.1.35 - 2021-11-16(17:30:13 +0000)
