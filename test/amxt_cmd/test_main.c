@@ -36,6 +36,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_can_parse_cmd_line),
+        cmocka_unit_test(test_can_parse_cmd_line_embedded_strings),
         cmocka_unit_test(test_can_get_words),
         cmocka_unit_test(test_can_get_last_word),
         cmocka_unit_test(test_can_get_words_until_separator),
@@ -61,6 +62,7 @@ int main(void) {
         cmocka_unit_test(test_print_excess_args),
         cmocka_unit_test(test_can_parse_simple_table),
         cmocka_unit_test(test_can_parse_simple_array),
+        cmocka_unit_test(test_can_parse_values_with_embedded_string),
         cmocka_unit_test(test_can_parse_composite_table),
         cmocka_unit_test(test_can_parse_composite_array),
         cmocka_unit_test(test_parsing_fails_when_array_not_allowed),

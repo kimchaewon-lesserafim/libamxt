@@ -30,6 +30,7 @@
 #define __TEST_CMD_H__
 
 void test_can_parse_cmd_line(void** state);
+void test_can_parse_cmd_line_embedded_strings(void** state);
 void test_can_get_words(void** state);
 void test_can_get_last_word(void** state);
 void test_can_get_words_until_separator(void** state);
@@ -55,6 +56,7 @@ void test_complete_invalid_option(void** state);
 void test_print_excess_args(void** state);
 void test_can_parse_simple_table(void** state);
 void test_can_parse_simple_array(void** state);
+void test_can_parse_values_with_embedded_string(void** state);
 void test_can_parse_composite_table(void** state);
 void test_can_parse_composite_array(void** state);
 void test_parsing_fails_when_array_not_allowed(void** state);

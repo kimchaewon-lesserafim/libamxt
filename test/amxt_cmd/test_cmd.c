@@ -168,6 +168,35 @@ void test_can_parse_cmd_line(UNUSED void** state) {
     assert_int_equal(amxt_cmd_count_parts(&parts), 0);
 }
 
+void test_can_parse_cmd_line_embedded_strings(UNUSED void** state) {
+    char* cmd = strdup("!addonn module cmd arg1 \"arg2a,ARG2b\" {param = \"'text' in list\"}");
+    amxc_var_t parts;
+    uint32_t count = 0;
+    char* txt = NULL;
+
+    amxc_var_init(&parts);
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    assert_int_equal(amxc_var_type_of(&parts), AMXC_VAR_ID_LIST);
+    assert_int_equal(amxc_llist_size(&parts.data.vl), 21);
+    assert_int_equal(amxt_cmd_count_parts(&parts), 21);
+    assert_false(amxt_cmd_is_empty(&parts));
+
+    txt = amxt_cmd_pop_part(&parts);
+    count = 0;
+    while(txt != NULL) {
+        count++;
+        free(txt);
+        txt = amxt_cmd_pop_part(&parts);
+        if(count == 18) {
+            assert_string_equal(txt, "'text' in list");
+        }
+    }
+    free(txt);
+
+    free(cmd);
+    amxc_var_clean(&parts);
+}
+
 void test_can_get_words(UNUSED void** state) {
     char* cmd = strdup("!addonn module cmd arg1 \"arg2a,ARG2b\" {param = 'text'}");
     amxc_var_t parts;
@@ -1035,6 +1064,29 @@ void test_can_parse_simple_array(UNUSED void** state) {
     assert_non_null(GETI_ARG(&values, 0));
     assert_non_null(GETI_ARG(&values, 1));
     assert_non_null(GETI_ARG(&values, 2));
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd);
+    amxt_tty_close(&tty);
+}
+
+void test_can_parse_values_with_embedded_string(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd = strdup("{param = \"'ABC' in list\"}");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
+    amxc_var_set_type(&values, AMXC_VAR_ID_HTABLE);
+
+    assert_int_equal(amxt_cmd_parse_values(tty, &parts, AMXT_VP_COMPOSITE | AMXT_VP_TABLE, &values), 0);
 
     amxc_var_clean(&values);
     amxc_var_clean(&parts);
