@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.43 - 2022-05-19(15:18:20 +0000)
+
+### Fixes
+
+- The command parser does not parse embedded string correctly
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.1.42 - 2022-04-25(08:25:35 +0000)
 
 ### Changes
