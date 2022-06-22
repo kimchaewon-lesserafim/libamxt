@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.47 - 2022-06-22(09:27:08 +0000)
+
+### Fixes
+
+- A quoted string must always be interpreted as a string
+
 ## Release v0.1.46 - 2022-06-01(12:15:18 +0000)
 
 ### Changes
