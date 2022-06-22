@@ -211,6 +211,7 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
     char* key = NULL;
     bool is_sq_string = false;
     bool is_dq_string = false;
+    uint32_t type = AMXC_VAR_ID_ANY;
     bool add_value = false;
 
     amxt_cmd_triml(args, ' ');
@@ -230,6 +231,7 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
                 } else {
                     amxc_string_reset(helper);
                     is_sq_string = true;
+                    type = AMXC_VAR_ID_CSTRING;
                 }
             }
             break;
@@ -242,6 +244,7 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
                 } else {
                     amxc_string_reset(helper);
                     is_dq_string = true;
+                    type = AMXC_VAR_ID_CSTRING;
                 }
             }
             break;
@@ -264,7 +267,8 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
                 break;
             }
             if(add_value) {
-                rv = amxt_values_set(values, key, helper, is_sq_string || is_dq_string);
+                rv = amxt_values_set(values, key, helper, type == AMXC_VAR_ID_CSTRING);
+                type = AMXC_VAR_ID_ANY;
                 amxt_cmd_triml(args, ' ');
             }
             goto exit;
@@ -290,7 +294,8 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
                 break;
             }
             if(add_value) {
-                rv = amxt_values_set(values, key, helper, is_sq_string || is_dq_string);
+                rv = amxt_values_set(values, key, helper, type == AMXC_VAR_ID_CSTRING);
+                type = AMXC_VAR_ID_ANY;
                 amxt_cmd_triml(args, ' ');
             }
             goto exit;
@@ -312,7 +317,8 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
                 break;
             }
             if(add_value) {
-                rv = amxt_values_set(values, key, helper, is_sq_string || is_dq_string);
+                rv = amxt_values_set(values, key, helper, type == AMXC_VAR_ID_CSTRING);
+                type = AMXC_VAR_ID_ANY;
                 amxt_cmd_triml(args, ' ');
                 when_failed(rv, exit);
                 free(key);
@@ -333,13 +339,13 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
 
     if(!amxc_string_is_empty(helper)) {
         if(amxc_var_type_of(values) == AMXC_VAR_ID_HTABLE) {
-            rv = amxt_values_set(values, key, helper, is_sq_string || is_dq_string);
+            rv = amxt_values_set(values, key, helper, type == AMXC_VAR_ID_CSTRING);
         } else if(amxc_var_type_of(values) == AMXC_VAR_ID_LIST) {
-            rv = amxt_values_set(values, key, helper, is_sq_string || is_dq_string);
+            rv = amxt_values_set(values, key, helper, type == AMXC_VAR_ID_CSTRING);
         } else if(((flags & AMXT_VP_PRIMITIVE) != 0) &&
                   ( amxc_var_type_of(values) == AMXC_VAR_ID_NULL)) {
             amxc_var_set(cstring_t, values, amxc_string_get(helper, 0));
-            if(!(is_sq_string || is_dq_string)) {
+            if(type != AMXC_VAR_ID_CSTRING) {
                 amxc_var_cast(values, AMXC_VAR_ID_ANY);
             }
             amxc_string_reset(helper);

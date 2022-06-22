@@ -1427,3 +1427,42 @@ void test_can_get_values(UNUSED void** state) {
 
     amxt_tty_close(&tty);
 }
+
+void test_quoted_string_is_a_string(UNUSED void** state) {
+    amxt_tty_t* tty = NULL;
+    char* cmd1 = strdup("'1234'");
+    amxc_var_t values;
+    amxc_var_t parts;
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    will_return_always(__wrap_isatty, 1);
+    assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_get_values(&parts, AMXT_VP_PRIMITIVE, &values), 0);
+    assert_int_equal(amxc_var_type_of(&values), AMXC_VAR_ID_CSTRING);
+
+    assert_string_equal(amxc_var_constcast(cstring_t, &values), "1234");
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+    cmd1 = strdup("1234");
+
+    amxc_var_init(&parts);
+    amxc_var_init(&values);
+
+    assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
+    assert_int_equal(amxt_cmd_get_values(&parts, AMXT_VP_PRIMITIVE, &values), 0);
+    assert_int_not_equal(amxc_var_type_of(&values), AMXC_VAR_ID_CSTRING);
+
+    amxc_var_clean(&values);
+    amxc_var_clean(&parts);
+    free(cmd1);
+
+
+    amxt_tty_close(&tty);
+}
