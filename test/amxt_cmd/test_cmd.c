@@ -734,7 +734,6 @@ void test_parse_option_print_errors(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&options);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -803,7 +802,6 @@ void test_print_help(UNUSED void** state) {
         { NULL, NULL, NULL, NULL, NULL },
     };
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     amxt_cmd_print_help(tty, help, "show");
@@ -899,7 +897,6 @@ void test_can_complete_help(UNUSED void** state) {
     amxc_var_init(&completed);
     amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -926,7 +923,6 @@ void test_can_complete_options(UNUSED void** state) {
     amxc_var_init(&completed);
     amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -964,7 +960,6 @@ void test_complete_invalid_option(UNUSED void** state) {
     amxc_var_init(&completed);
     amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -987,7 +982,6 @@ void test_can_complete_option_value(UNUSED void** state) {
     amxc_var_init(&completed);
     amxc_var_set_type(&completed, AMXC_VAR_ID_LIST);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1007,7 +1001,6 @@ void test_print_excess_args(UNUSED void** state) {
 
     amxc_var_init(&parts);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1030,7 +1023,6 @@ void test_can_parse_simple_table(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1055,7 +1047,6 @@ void test_can_parse_simple_array(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1080,7 +1071,6 @@ void test_can_parse_values_with_embedded_string(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1104,7 +1094,6 @@ void test_can_parse_composite_table(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1135,7 +1124,6 @@ void test_can_parse_composite_array(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1166,7 +1154,6 @@ void test_parsing_fails_when_array_not_allowed(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1187,7 +1174,6 @@ void test_parsing_fails_when_table_not_allowed(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd, strlen(cmd), &parts, NULL), 0);
@@ -1209,7 +1195,6 @@ void test_parsing_fails_when_missing_key(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1236,7 +1221,6 @@ void test_parsing_when_missing_value(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1258,7 +1242,6 @@ void test_parsing_fails_when_no_equal(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1290,7 +1273,6 @@ void test_parsing_composite_fails_when_not_allowed(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1321,7 +1303,6 @@ void test_parsing_fails_when_key_in_array(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1344,7 +1325,6 @@ void test_parsing_fails_when_double_key(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1367,7 +1347,6 @@ void test_parsing_fails_when_not_array_or_table(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1390,7 +1369,6 @@ void test_can_parse_primitive(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1412,7 +1390,6 @@ void test_can_get_values(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);
@@ -1437,7 +1414,6 @@ void test_quoted_string_is_a_string(UNUSED void** state) {
     amxc_var_init(&parts);
     amxc_var_init(&values);
 
-    will_return_always(__wrap_isatty, 1);
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     assert_int_equal(amxt_cmd_parse_line(cmd1, strlen(cmd1), &parts, NULL), 0);

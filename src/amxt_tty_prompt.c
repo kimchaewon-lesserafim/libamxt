@@ -142,21 +142,23 @@ int amxt_tty_show_prompt(const amxt_tty_t* const tty) {
     when_null(tty, exit);
     dbg_info = GET_BOOL(&tty->config, "tty-dbg");
 
-    amxt_tty_line_clear(tty, amxt_clear_line_all);
-    amxt_tty_set_cursor_column(tty, 0);
+    if(tty->interactive) {
+        amxt_tty_line_clear(tty, amxt_clear_line_all);
+        amxt_tty_set_cursor_column(tty, 0);
 
-    if(amxt_prompt_length(&tty->prompt) > 0) {
-        char* prompt = amxt_prompt_get(&tty->prompt);
-        amxt_tty_write_raw(tty, prompt, strlen(prompt));
-        if(dbg_info) {
-            amxt_tty_dbg(tty, NULL, 0);
-            amxt_tty_hide_prompt(tty);
+        if(amxt_prompt_length(&tty->prompt) > 0) {
+            char* prompt = amxt_prompt_get(&tty->prompt);
             amxt_tty_write_raw(tty, prompt, strlen(prompt));
-        }
-        free(prompt);
-    } else {
-        if(dbg_info) {
-            amxt_tty_dbg(tty, NULL, 0);
+            if(dbg_info) {
+                amxt_tty_dbg(tty, NULL, 0);
+                amxt_tty_hide_prompt(tty);
+                amxt_tty_write_raw(tty, prompt, strlen(prompt));
+            }
+            free(prompt);
+        } else {
+            if(dbg_info) {
+                amxt_tty_dbg(tty, NULL, 0);
+            }
         }
     }
 

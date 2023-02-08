@@ -123,6 +123,7 @@ typedef struct _amxt_tty {
     void* el_priv;
     void* priv;
     amxc_var_t config;
+    bool interactive;
 } amxt_tty_t;
 
 typedef enum _amxt_ctrl_key {

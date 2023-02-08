@@ -105,8 +105,9 @@ void test_tty_open_close(UNUSED void** state) {
     assert_ptr_equal(tty, NULL);
     assert_int_not_equal(amxt_tty_open(&tty, 15), 0);
     assert_ptr_equal(tty, NULL);
-    assert_int_not_equal(amxt_tty_open(&tty, fd), 0);
-    assert_ptr_equal(tty, NULL);
+    assert_int_equal(amxt_tty_open(&tty, fd), 0);
+    assert_ptr_not_equal(tty, NULL);
+    amxt_tty_close(&tty);
 
     istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
