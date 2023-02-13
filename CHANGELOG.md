@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.66 - 2023-02-13(10:41:28 +0000)
+
+### Fixes
+
+- [AMX][CLI] Scripting: ubus-cli or ba-cli doesn't output anything without a pseudo-terminal
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.1.65 - 2023-01-30(17:13:26 +0000)
 
 ### Changes
