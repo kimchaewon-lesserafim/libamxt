@@ -58,6 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <sys/resource.h>
 
 #include <sys/ioctl.h>
@@ -125,11 +129,12 @@ ssize_t amxt_tty_write_raw(const amxt_tty_t* const tty,
     when_true(n == 0, exit);
 
     if(!tty->silent) {
-        if(tty->interactive) {
-            ssize = write(STDOUT_FILENO, buf, n);
-        } else {
-            ssize = printf("%s", buf);
-        }
+        int flags = fcntl(STDOUT_FILENO, F_GETFL);
+        // make sure that the write is done blocking.
+        // this will ensure that the full buffer is written before continuing
+        fcntl(STDOUT_FILENO, F_SETFL, flags & ~O_NONBLOCK);
+        ssize = write(STDOUT_FILENO, buf, n);
+        fcntl(STDOUT_FILENO, F_SETFL, flags);
     }
 
 exit:

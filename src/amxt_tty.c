@@ -199,6 +199,7 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     int retval = -1;
     bool interactive = true;
     struct rlimit nofile = { 0, 0 };
+    int flags = 0;
 
     when_null(tty, exit);
 
@@ -235,6 +236,8 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     (*tty)->tty_fd = fd;
     (*tty)->interactive = interactive;
 
+    flags = fcntl(fd, F_GETFL);
+    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
     retval = 0;
 
 exit:

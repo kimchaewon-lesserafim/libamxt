@@ -77,7 +77,10 @@ ssize_t __wrap_read(UNUSED int fd, void* buf, size_t count) {
     } else {
         size_t length = strlen(input_data);
         ssize_t bytes = count < length ? count : length;
-        memcpy(buf, input_data, bytes);
+        if(length != 0) {
+            memcpy(buf, input_data, bytes);
+            input_data[0] = 0;
+        }
         return bytes;
     }
 }

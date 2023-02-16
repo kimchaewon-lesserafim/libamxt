@@ -58,6 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <sys/resource.h>
 
 #include <sys/ioctl.h>
@@ -68,6 +72,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <ctype.h>
+#include <errno.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -172,24 +177,46 @@ exit:
 ssize_t amxt_tty_read(amxt_tty_t* const tty) {
     bool dbg_info = false;
     ssize_t n = 0;
+    size_t used_bytes = 0;
     char buf[32];
+    amxc_string_t hex_string;
+    amxc_string_init(&hex_string, 0);
 
     when_null(tty, exit);
     dbg_info = GET_BOOL(&tty->config, "tty-dbg");
     memset(&buf, 0, 32);
 
     // read into buffer
-    n = read(tty->tty_fd, buf, sizeof(buf) - 1);
-    when_true(n <= 0, exit);
-    buf[n] = 0;
+    n = read(tty->tty_fd, buf, sizeof(buf));
+    when_true_status(n <= 0, exit, used_bytes = n);
+    used_bytes = n;
+
+    // When using the serial interface control key sequence don't come all at
+    // once, multiple reads are needed.
+    // Before reading again, just wait a short time, otherwise there are
+    // no bytes
+    // Only wait for more when it is a start of an escape sequence
+    while(n > 0 && buf[0] == 0x1b) {
+        usleep(1000); // wait 1 msecs before reading again
+        n = read(tty->tty_fd, buf + used_bytes, sizeof(buf) - used_bytes);
+        if(n >= 0) {
+            used_bytes += n;
+        } else {
+            if(errno != EAGAIN) {
+                used_bytes = n;
+                goto exit;
+            }
+        }
+    }
+    buf[used_bytes] = 0;
 
     if(dbg_info) {
-        amxt_tty_dbg(tty, buf, n);
+        amxt_tty_dbg(tty, buf, used_bytes);
     }
 
     // loop over input buffer and handle key strokes
-    for(int buf_pos = 0; buf_pos < n; buf_pos++) {
-        ssize_t len_left = n - buf_pos;
+    for(size_t buf_pos = 0; buf_pos < used_bytes; buf_pos++) {
+        size_t len_left = used_bytes - buf_pos;
         amxt_ctrl_key_sequence_t* ctrl_seq = amxt_is_ctrl_sequence(buf + buf_pos);
 
         if(ctrl_seq) {
@@ -208,7 +235,8 @@ ssize_t amxt_tty_read(amxt_tty_t* const tty) {
     }
 
 exit:
-    return n;
+    amxc_string_clean(&hex_string);
+    return used_bytes;
 }
 
 void amxt_tty_trigger_cmd(amxt_tty_t* const tty,
