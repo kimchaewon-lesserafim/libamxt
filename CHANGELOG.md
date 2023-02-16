@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.68 - 2023-02-16(10:17:56 +0000)
+
+### Fixes
+
+- [WNC] Keyboard arrows not working within ubus-cli on serial
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.1.67 - 2023-02-13(12:23:39 +0000)
 
 ### Changes
