@@ -469,3 +469,37 @@ bool amxt_is_valid_name(const char* name) {
 exit:
     return retval;
 }
+
+ssize_t amxt_read(int fd, char* buf, size_t bufsize) {
+    ssize_t n = 0;
+    size_t used_bytes = 0;
+
+    memset(buf, 0, bufsize);
+
+    // read into buffer
+    n = read(fd, buf, bufsize);
+    when_true_status(n <= 0, exit, used_bytes = n);
+    used_bytes = n;
+
+    // When using the serial interface control key sequence don't come all at
+    // once, multiple reads are needed.
+    // Before reading again, just wait a short time, otherwise there are
+    // no bytes
+    // Only wait for more when it is a start of an escape sequence
+    while(n > 0 && buf[0] == 0x1b) {
+        usleep(1000); // wait 1 msecs before reading again
+        n = read(fd, buf + used_bytes, bufsize - used_bytes);
+        if(n >= 0) {
+            used_bytes += n;
+        } else {
+            if(errno != EAGAIN) {
+                used_bytes = n;
+                goto exit;
+            }
+        }
+    }
+    buf[used_bytes] = 0;
+
+exit:
+    return used_bytes;
+}

@@ -147,6 +147,7 @@ typedef enum _amxt_ctrl_key {
     amxt_key_ctrl_end,
     amxt_key_ctrl_up,
     amxt_key_ctrl_down,
+    amxt_key_escape,
 } amxt_ctrl_key_t;
 
 typedef enum _amxt_tty_clear_line {

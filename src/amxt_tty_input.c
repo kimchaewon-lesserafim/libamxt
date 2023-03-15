@@ -175,48 +175,19 @@ exit:
 }
 
 ssize_t amxt_tty_read(amxt_tty_t* const tty) {
-    bool dbg_info = false;
     ssize_t n = 0;
-    size_t used_bytes = 0;
     char buf[32];
     amxc_string_t hex_string;
     amxc_string_init(&hex_string, 0);
 
     when_null(tty, exit);
-    dbg_info = GET_BOOL(&tty->config, "tty-dbg");
     memset(&buf, 0, 32);
 
-    // read into buffer
-    n = read(tty->tty_fd, buf, sizeof(buf));
-    when_true_status(n <= 0, exit, used_bytes = n);
-    used_bytes = n;
-
-    // When using the serial interface control key sequence don't come all at
-    // once, multiple reads are needed.
-    // Before reading again, just wait a short time, otherwise there are
-    // no bytes
-    // Only wait for more when it is a start of an escape sequence
-    while(n > 0 && buf[0] == 0x1b) {
-        usleep(1000); // wait 1 msecs before reading again
-        n = read(tty->tty_fd, buf + used_bytes, sizeof(buf) - used_bytes);
-        if(n >= 0) {
-            used_bytes += n;
-        } else {
-            if(errno != EAGAIN) {
-                used_bytes = n;
-                goto exit;
-            }
-        }
-    }
-    buf[used_bytes] = 0;
-
-    if(dbg_info) {
-        amxt_tty_dbg(tty, buf, used_bytes);
-    }
+    n = amxt_read(tty->tty_fd, buf, 32);
 
     // loop over input buffer and handle key strokes
-    for(size_t buf_pos = 0; buf_pos < used_bytes; buf_pos++) {
-        size_t len_left = used_bytes - buf_pos;
+    for(ssize_t buf_pos = 0; buf_pos < n; buf_pos++) {
+        size_t len_left = n - buf_pos;
         amxt_ctrl_key_sequence_t* ctrl_seq = amxt_is_ctrl_sequence(buf + buf_pos);
 
         if(ctrl_seq) {
@@ -236,7 +207,7 @@ ssize_t amxt_tty_read(amxt_tty_t* const tty) {
 
 exit:
     amxc_string_clean(&hex_string);
-    return used_bytes;
+    return n;
 }
 
 void amxt_tty_trigger_cmd(amxt_tty_t* const tty,

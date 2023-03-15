@@ -150,15 +150,10 @@ int amxt_tty_show_prompt(const amxt_tty_t* const tty) {
             char* prompt = amxt_prompt_get(&tty->prompt);
             amxt_tty_write_raw(tty, prompt, strlen(prompt));
             if(dbg_info) {
-                amxt_tty_dbg(tty, NULL, 0);
                 amxt_tty_hide_prompt(tty);
                 amxt_tty_write_raw(tty, prompt, strlen(prompt));
             }
             free(prompt);
-        } else {
-            if(dbg_info) {
-                amxt_tty_dbg(tty, NULL, 0);
-            }
         }
     }
 

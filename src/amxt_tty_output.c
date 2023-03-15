@@ -85,40 +85,6 @@
 
 #define NR_OF_BYTES_LINE  16
 
-void amxt_tty_dbg(const amxt_tty_t* const tty, char* buf, ssize_t n) {
-    int cur_row = 0;
-    int cur_col = 0;
-
-    when_true(tty->silent, exit);
-    cur_row = amxt_tty_get_cursor_row(tty);
-    cur_col = amxt_tty_get_cursor_column(tty);
-
-    amxt_tty_set_cursor_pos(tty, 0, 0);
-    amxt_tty_line_clear(tty, amxt_clear_line_all);
-    amxt_tty_writef(tty, "${color.bg-red}${color.white}DEBUG INFO${color.reset}");
-
-    if(buf != NULL) {
-        amxt_tty_hex_dump(tty, buf, n);
-    } else {
-        amxt_tty_writef(tty, "\n");
-    }
-
-    amxt_tty_line_clear(tty, amxt_clear_line_all);
-    amxt_tty_writef(tty, "${color.bg-green}terminal width ..: %d"
-                    "\t\tterminal height .: %d${color.reset}\n",
-                    amxt_tty_get_width(), amxt_tty_get_height());
-
-    amxt_tty_line_clear(tty, amxt_clear_line_all);
-    amxt_tty_writef(tty, "${color.bg-green}current row .....: %d"
-                    "\t\tcurrent column ..: %d${color.reset}\n",
-                    cur_row, cur_col);
-
-    amxt_tty_set_cursor_pos(tty, cur_col, cur_row);
-
-exit:
-    return;
-}
-
 ssize_t amxt_tty_write_raw(const amxt_tty_t* const tty,
                            const char* buf,
                            const size_t n) {

@@ -57,8 +57,15 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <unistd.h>
 
 #include <amxc/amxc_string.h>
 #include <amxt/amxt_il.h>

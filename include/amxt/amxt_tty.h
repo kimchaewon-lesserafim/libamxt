@@ -118,6 +118,8 @@ int amxt_tty_get_height(void);
 
 bool amxt_is_valid_name(const char* name);
 
+ssize_t amxt_read(int fd, char* buf, size_t bufsize);
+
 #ifdef __cplusplus
 }
 #endif
