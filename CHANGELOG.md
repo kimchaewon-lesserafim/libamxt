@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.0 - 2023-03-15(13:02:50 +0000)
+
+### New
+
+- Some control key sequences are incorrect defined
+
 ## Release v0.1.70 - 2023-03-10(22:25:15 +0000)
 
 ### Changes
