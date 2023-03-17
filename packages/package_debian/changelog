@@ -1,3 +1,9 @@
+libamxt (0.2.1) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 17 Mar 2023 13:30:55 +0000
+
 libamxt (0.2.0) unstable; urgency=medium
 
   * Some control key sequences are incorrect defined
