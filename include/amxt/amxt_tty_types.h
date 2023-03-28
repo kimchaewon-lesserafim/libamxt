@@ -147,6 +147,14 @@ typedef enum _amxt_ctrl_key {
     amxt_key_ctrl_end,
     amxt_key_ctrl_up,
     amxt_key_ctrl_down,
+    amxt_key_shift_left,
+    amxt_key_shift_right,
+    amxt_key_shift_up,
+    amxt_key_shift_down,
+    amxt_key_f1,
+    amxt_key_f2,
+    amxt_key_f3,
+    amxt_key_f4,
     amxt_key_escape,
 } amxt_ctrl_key_t;
 
