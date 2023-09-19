@@ -473,11 +473,12 @@ exit:
 ssize_t amxt_read(int fd, char* buf, size_t bufsize) {
     ssize_t n = 0;
     size_t used_bytes = 0;
+    size_t max_used_bytes = bufsize - 1;
 
     memset(buf, 0, bufsize);
 
     // read into buffer
-    n = read(fd, buf, bufsize);
+    n = read(fd, buf, max_used_bytes);
     when_true_status(n <= 0, exit, used_bytes = n);
     used_bytes = n;
 
@@ -488,7 +489,7 @@ ssize_t amxt_read(int fd, char* buf, size_t bufsize) {
     // Only wait for more when it is a start of an escape sequence
     while(n > 0 && buf[0] == 0x1b) {
         usleep(1000); // wait 1 msecs before reading again
-        n = read(fd, buf + used_bytes, bufsize - used_bytes);
+        n = read(fd, buf + used_bytes, max_used_bytes - used_bytes);
         if(n >= 0) {
             used_bytes += n;
         } else {

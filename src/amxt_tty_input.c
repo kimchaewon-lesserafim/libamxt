@@ -177,13 +177,11 @@ exit:
 ssize_t amxt_tty_read(amxt_tty_t* const tty) {
     ssize_t n = 0;
     char buf[32];
-    amxc_string_t hex_string;
-    amxc_string_init(&hex_string, 0);
 
     when_null(tty, exit);
-    memset(&buf, 0, 32);
+    memset(&buf, 0, sizeof(buf));
 
-    n = amxt_read(tty->tty_fd, buf, 32);
+    n = amxt_read(tty->tty_fd, buf, sizeof(buf));
 
     // loop over input buffer and handle key strokes
     for(ssize_t buf_pos = 0; buf_pos < n; buf_pos++) {
@@ -206,7 +204,6 @@ ssize_t amxt_tty_read(amxt_tty_t* const tty) {
     }
 
 exit:
-    amxc_string_clean(&hex_string);
     return n;
 }
 
