@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.16 - 2023-09-21(10:59:53 +0000)
+
+### Fixes
+
+- [CHR2fA] ubus-cli console generate a segmentation fault
+
 ## Release v0.2.15 - 2023-09-14(18:17:33 +0000)
 
 ### Changes
