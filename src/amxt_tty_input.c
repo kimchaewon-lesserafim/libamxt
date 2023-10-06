@@ -192,7 +192,7 @@ ssize_t amxt_tty_read(amxt_tty_t* const tty) {
         amxt_ctrl_key_sequence_t* ctrl_seq = amxt_is_ctrl_sequence(buf + buf_pos);
 
         if(ctrl_seq) {
-            buf_pos += ctrl_seq->seqlen;
+            buf_pos += (ctrl_seq->seqlen - 1);
             amxt_handle_ctrl_key_stroke(tty, ctrl_seq);
         } else {
             uint32_t flags = 0;
