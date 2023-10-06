@@ -92,7 +92,7 @@ static amxt_ctrl_key_handler_t ctrl_handlers[] = {
     amxt_ctrl_key_noop,            // amxt_key_page_up
     amxt_ctrl_key_noop,            // amxt_key_page_down
     amxt_ctrl_key_tab,             // amxt_key_tab
-    amxt_ctrl_key_new_line,        // amxt_key_newline
+    amxt_ctrl_key_new_line,        // amxt_key_newlizne
     amxt_ctrl_key_noop,            // amxt_key_eof
     amxt_ctrl_key_noop,            // amxt_ctrl_key_left
     amxt_ctrl_key_noop,            // amxt_ctrl_key_right
@@ -100,6 +100,15 @@ static amxt_ctrl_key_handler_t ctrl_handlers[] = {
     amxt_ctrl_key_noop,            // amxt_ctrl_key_end
     amxt_ctrl_key_noop,            // amxt_ctrl_key_up
     amxt_ctrl_key_noop,            // amxt_ctrl_key_down
+    amxt_ctrl_key_noop,            // amxt_key_shift_left
+    amxt_ctrl_key_noop,            // amxt_key_shift_right
+    amxt_ctrl_key_noop,            // amxt_key_shift_down
+    amxt_ctrl_key_noop,            // amxt_key_f1
+    amxt_ctrl_key_noop,            // amxt_key_f2
+    amxt_ctrl_key_noop,            // amxt_key_f3
+    amxt_ctrl_key_noop,            // amxt_key_f4
+    amxt_ctrl_key_noop,            // amxt_key_escape
+
 };
 
 // handle a normal key stroke
