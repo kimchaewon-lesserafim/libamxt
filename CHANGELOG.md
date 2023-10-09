@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.18 - 2023-10-09(06:14:21 +0000)
+
+### Fixes
+
+- [ubus-cli/ba-cli] Pasting multiple commands trims first letters
+- amx-cli crash when unhandled key strokes are pressed
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.2.17 - 2023-09-22(11:03:50 +0000)
 
 ### Changes
