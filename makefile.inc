@@ -42,3 +42,4 @@ INITDIR ?= /etc/init.d
 ACLDIR ?= /etc/acl
 DOCDIR ?= $(PREFIX)share/doc/libamxt
 PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
+
