@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.21 - 2023-10-30(10:00:45 +0000)
+
+### Fixes
+
+- [amx-cli]List doesn't provide output when redirected to file
+
 ## Release v0.2.20 - 2023-10-17(13:03:39 +0000)
 
 ### Changes
