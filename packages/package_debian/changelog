@@ -1,3 +1,10 @@
+libamxt (0.2.22) unstable; urgency=medium
+
+  * Refactor libamxo - libamxp: move fd and connection management out of libamxo
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sat, 04 Nov 2023 20:26:02 +0000
+
 libamxt (0.2.21) unstable; urgency=medium
 
   * [amx-cli]List doesn't provide output when redirected to file
