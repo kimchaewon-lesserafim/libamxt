@@ -199,8 +199,6 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
 
     if(fd == -1) {
         fd = amxt_tty_get_fd();
-    } else {
-        interactive = false;
     }
 
     when_true(fd == -1, exit);
@@ -220,13 +218,12 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     when_failed(amxt_tty_init_signals(*tty), exit);
     when_failed(amxt_tty_init_config(*tty), exit);
 
-    if(interactive) {
-        tcgetattr(fd, &(*tty)->termios);
-        memcpy(&(*tty)->orig_termios, &(*tty)->termios, sizeof(struct termios));
-        (*tty)->termios.c_lflag &= ~ICANON;
-        (*tty)->termios.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
-        tcsetattr(fd, TCSANOW, &(*tty)->termios);
-    }
+    tcgetattr(fd, &(*tty)->termios);
+    memcpy(&(*tty)->orig_termios, &(*tty)->termios, sizeof(struct termios));
+    (*tty)->termios.c_lflag &= ~ICANON;
+    (*tty)->termios.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
+    tcsetattr(fd, TCSANOW, &(*tty)->termios);
+
     (*tty)->tty_fd = fd;
     (*tty)->interactive = interactive;
 
@@ -247,20 +244,14 @@ int amxt_tty_close(amxt_tty_t** tty) {
     when_null(tty, exit);
     when_null(*tty, exit);
 
-    if((*tty)->interactive) {
-        amxt_tty_writef(*tty, AMXT_TTY_RESET);
-        tcsetattr((*tty)->tty_fd, TCSANOW, &(*tty)->orig_termios);
-    }
+    amxt_tty_writef(*tty, AMXT_TTY_RESET);
+    tcsetattr((*tty)->tty_fd, TCSANOW, &(*tty)->orig_termios);
 
     amxc_var_clean(&(*tty)->config);
     amxt_il_clean(&(*tty)->il_buffer);
     amxt_hist_clean(&(*tty)->history);
     amxp_sigmngr_delete(&(*tty)->sigmngr);
     amxt_prompt_clean(&(*tty)->prompt);
-
-    if((*tty)->tty_fd != -1) {
-        //close((*tty)->tty_fd);
-    }
 
     free(*tty);
     *tty = NULL;
