@@ -1,3 +1,9 @@
+libamxt (0.2.23) unstable; urgency=medium
+
+  * Refactor libamxo - libamxp: move fd and connection management out of libamxo
+
+ -- SAH bot <sahbot@softathome.com>  Sun, 05 Nov 2023 19:47:28 +0000
+
 libamxt (0.2.22) unstable; urgency=medium
 
   * Refactor libamxo - libamxp: move fd and connection management out of libamxo

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.23 - 2023-11-05(19:47:27 +0000)
+
+### Changes
+
+- Refactor libamxo - libamxp: move fd and connection management out of libamxo
+
 ## Release v0.2.22 - 2023-11-04(20:26:01 +0000)
 
 ### Changes
