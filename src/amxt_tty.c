@@ -244,7 +244,6 @@ int amxt_tty_close(amxt_tty_t** tty) {
     when_null(tty, exit);
     when_null(*tty, exit);
 
-    amxt_tty_writef(*tty, AMXT_TTY_RESET);
     tcsetattr((*tty)->tty_fd, TCSANOW, &(*tty)->orig_termios);
 
     amxc_var_clean(&(*tty)->config);
