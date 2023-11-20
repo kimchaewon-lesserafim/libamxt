@@ -191,8 +191,7 @@ void amxt_tty_resolve(amxc_string_t* txt, void* priv) {
 
 int amxt_tty_open(amxt_tty_t** tty, int fd) {
     int retval = -1;
-    bool interactive = true;
-    struct rlimit nofile = { 0, 0 };
+    bool interactive = false;
     int flags = 0;
 
     when_null(tty, exit);
@@ -201,10 +200,9 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
         fd = amxt_tty_get_fd();
     }
 
-    when_true(fd == -1, exit);
-    when_failed(getrlimit(RLIMIT_NOFILE, &nofile), exit);
-    when_true((rlim_t) fd > nofile.rlim_max, exit);
-    when_failed(fcntl(fd, F_GETFD), exit);
+    if(fd == -1) {
+        fd = STDIN_FILENO;
+    }
 
     *tty = (amxt_tty_t*) calloc(1, sizeof(amxt_tty_t));
     when_null(*tty, exit);
@@ -218,12 +216,14 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     when_failed(amxt_tty_init_signals(*tty), exit);
     when_failed(amxt_tty_init_config(*tty), exit);
 
-    tcgetattr(fd, &(*tty)->termios);
-    memcpy(&(*tty)->orig_termios, &(*tty)->termios, sizeof(struct termios));
-    (*tty)->termios.c_lflag &= ~ICANON;
-    (*tty)->termios.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
-    tcsetattr(fd, TCSANOW, &(*tty)->termios);
-
+    if(isatty(fd) != 0) {
+        tcgetattr(fd, &(*tty)->termios);
+        memcpy(&(*tty)->orig_termios, &(*tty)->termios, sizeof(struct termios));
+        (*tty)->termios.c_lflag &= ~ICANON;
+        (*tty)->termios.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
+        tcsetattr(fd, TCSANOW, &(*tty)->termios);
+        interactive = true;
+    }
     (*tty)->tty_fd = fd;
     (*tty)->interactive = interactive;
 
@@ -244,7 +244,9 @@ int amxt_tty_close(amxt_tty_t** tty) {
     when_null(tty, exit);
     when_null(*tty, exit);
 
-    tcsetattr((*tty)->tty_fd, TCSANOW, &(*tty)->orig_termios);
+    if(isatty((*tty)->tty_fd) == 1) {
+        tcsetattr((*tty)->tty_fd, TCSANOW, &(*tty)->orig_termios);
+    }
 
     amxc_var_clean(&(*tty)->config);
     amxt_il_clean(&(*tty)->il_buffer);

@@ -75,7 +75,6 @@
 #include <amxc/amxc_macros.h>
 static char input_data[64] = "";
 static bool fail = false;
-static int istty = 0;
 
 ssize_t __wrap_read(int fd, void* buf, size_t count);
 ssize_t __wrap_write(int fd, void* buf, size_t count);
@@ -117,7 +116,7 @@ ssize_t __wrap_write(UNUSED int fd, UNUSED void* buf, size_t count) {
 }
 
 int __wrap_isatty(UNUSED int fd) {
-    return istty;
+    return 1;
 }
 
 static bool amxt_test_ctrl_key_noop(UNUSED amxt_tty_t* const tty,
@@ -132,13 +131,13 @@ void test_tty_open_close(UNUSED void** state) {
 
     assert_int_not_equal(amxt_tty_open(NULL, 0), 0);
     assert_ptr_equal(tty, NULL);
-    assert_int_not_equal(amxt_tty_open(&tty, 15), 0);
-    assert_ptr_equal(tty, NULL);
+    assert_int_equal(amxt_tty_open(&tty, 15), 0);
+    assert_ptr_not_equal(tty, NULL);
+    amxt_tty_close(&tty);
     assert_int_equal(amxt_tty_open(&tty, fd), 0);
     assert_ptr_not_equal(tty, NULL);
     amxt_tty_close(&tty);
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     assert_ptr_not_equal(tty, NULL);
     assert_ptr_not_equal(amxt_tty_il(tty), NULL);
@@ -159,7 +158,6 @@ void test_tty_read(UNUSED void** state) {
 
     assert_int_equal(amxt_tty_read(NULL), 0);
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     il = amxt_tty_il(tty);
     strcpy(input_data, "Hello World");
@@ -194,7 +192,6 @@ void test_tty_write(UNUSED void** state) {
 
     assert_int_equal(amxt_tty_write(NULL, "Hello world", 11), 0);
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     assert_int_equal(amxt_tty_write(tty, "Hello world", 11), 11);
     assert_int_equal(amxt_tty_write(tty, "Hello world", 0), 0);
@@ -206,7 +203,6 @@ void test_tty_write(UNUSED void** state) {
 void test_tty_error(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     assert_int_equal(amxt_tty_errorf(tty, "Hello world"), 11);
     assert_int_equal(amxt_tty_errorf(tty, "Hello %s", "world"), 11);
@@ -218,7 +214,6 @@ void test_tty_error(UNUSED void** state) {
 void test_tty_message(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     assert_int_equal(amxt_tty_messagef(tty, "Hello world"), 11);
     assert_int_equal(amxt_tty_messagef(tty, "Hello %s", "world"), 11);
@@ -233,7 +228,6 @@ void test_tty_cursor(UNUSED void** state) {
     assert_int_not_equal(amxt_tty_cursor_move(NULL, 10, 10), 0);
     assert_int_not_equal(amxt_tty_set_cursor_column(NULL, 10), 0);
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     assert_int_equal(amxt_tty_cursor_move(tty, -1, -1), 0);
     assert_int_equal(amxt_tty_cursor_move(tty, 1, 1), 0);
@@ -248,7 +242,6 @@ void test_tty_prompt(UNUSED void** state) {
     assert_int_not_equal(amxt_tty_show_prompt(NULL), 0);
     assert_ptr_equal(amxt_tty_get_prompt(NULL), NULL);
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
     assert_int_not_equal(amxt_tty_set_prompt(tty, NULL), 0);
     assert_int_not_equal(amxt_tty_set_prompt(tty, ""), 0);
@@ -269,7 +262,6 @@ void test_tty_accessor_functions(UNUSED void** state) {
 void test_tty_set_ctrl_key_cb(UNUSED void** state) {
     amxt_tty_t* tty = NULL;
 
-    istty = 1;
     assert_int_equal(amxt_tty_open(&tty, fileno(stdin)), 0);
 
     amxt_tty_set_ctrl_key_cb(amxt_key_tab, amxt_test_ctrl_key_noop);

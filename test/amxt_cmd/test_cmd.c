@@ -109,8 +109,7 @@ ssize_t __wrap_write(UNUSED int fd, UNUSED void* buf, size_t count) {
 }
 
 int __wrap_isatty(UNUSED int fd) {
-    int istty = (int) mock();
-    return istty;
+    return 1;
 }
 
 void test_can_parse_cmd_line(UNUSED void** state) {
