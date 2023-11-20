@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.24 - 2023-11-20(11:07:17 +0000)
+
+### Fixes
+
+- Ubus-cli does not start if no tty is available
+
 ## Release v0.2.23 - 2023-11-05(19:47:27 +0000)
 
 ### Changes

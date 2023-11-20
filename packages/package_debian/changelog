@@ -1,3 +1,9 @@
+libamxt (0.2.24) unstable; urgency=medium
+
+  * Issue: HOP-5044 Ubus-cli does not start if no tty is available
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 20 Nov 2023 11:07:18 +0000
+
 libamxt (0.2.23) unstable; urgency=medium
 
   * Issue: HOP-4872 Refactor libamxo - libamxp: move fd and connection management out of libamxo
