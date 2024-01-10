@@ -186,7 +186,8 @@ void amxt_tty_resolve(amxc_string_t* txt, void* priv) {
     var_time = amxc_var_get_key(&tty->config, "time", AMXC_VAR_FLAG_DEFAULT);
     amxc_var_set(cstring_t, var_time, time);
 
-    amxc_string_resolve(txt, &tty->config);
+    amxc_string_resolve_env(txt);
+    amxc_string_resolve_var(txt, &tty->config);
 }
 
 int amxt_tty_open(amxt_tty_t** tty, int fd) {

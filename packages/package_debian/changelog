@@ -6,26 +6,26 @@ libamxt (0.2.25) unstable; urgency=medium
 
 libamxt (0.2.24) unstable; urgency=medium
 
-  * Issue: HOP-5044 Ubus-cli does not start if no tty is available
+  * Ubus-cli does not start if no tty is available
 
  -- SAH bot <sahbot@softathome.com>  Mon, 20 Nov 2023 11:07:18 +0000
 
 libamxt (0.2.23) unstable; urgency=medium
 
-  * Issue: HOP-4872 Refactor libamxo - libamxp: move fd and connection management out of libamxo
+  * Refactor libamxo - libamxp: move fd and connection management out of libamxo
 
  -- SAH bot <sahbot@softathome.com>  Sun, 05 Nov 2023 19:47:28 +0000
 
 libamxt (0.2.22) unstable; urgency=medium
 
-  * Issue: HOP-4873 Refactor libamxo - libamxp: move fd and connection management out of libamxo
+  * Refactor libamxo - libamxp: move fd and connection management out of libamxo
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Sat, 04 Nov 2023 20:26:02 +0000
 
 libamxt (0.2.21) unstable; urgency=medium
 
-  * Issue: HOP-4839 [amx-cli]List doesn't provide output when redirected to file
+  * [amx-cli]List doesn't provide output when redirected to file
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 30 Oct 2023 10:00:45 +0000
 
@@ -43,8 +43,8 @@ libamxt (0.2.19) unstable; urgency=medium
 
 libamxt (0.2.18) unstable; urgency=medium
 
-  * Issue: ST-1173 [ubus-cli/ba-cli] Pasting multiple commands trims first letters
-  * Issue: ST-1174 amx-cli crash when unhandled key strokes are pressed
+  * [ubus-cli/ba-cli] Pasting multiple commands trims first letters
+  * amx-cli crash when unhandled key strokes are pressed
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 09 Oct 2023 06:14:21 +0000
@@ -57,7 +57,7 @@ libamxt (0.2.17) unstable; urgency=medium
 
 libamxt (0.2.16) unstable; urgency=medium
 
-  * Issue: VZ-428 [CHR2fA] ubus-cli console generate a segmentation fault
+  * [CHR2fA] ubus-cli console generate a segmentation fault
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 21 Sep 2023 10:59:53 +0000
 
@@ -81,7 +81,7 @@ libamxt (0.2.13) unstable; urgency=medium
 
 libamxt (0.2.12) unstable; urgency=medium
 
-  * Issue: ST-1086 Enforce coding style - no declarations after code
+  * Enforce coding style - no declarations after code
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 25 Jul 2023 06:46:47 +0000
@@ -153,7 +153,7 @@ libamxt (0.2.1) unstable; urgency=medium
 
 libamxt (0.2.0) unstable; urgency=medium
 
-  * Issue: #11 Some control key sequences are incorrect defined
+  * Some control key sequences are incorrect defined
 
  -- SAH bot <sahbot@softathome.com>  Wed, 15 Mar 2023 13:02:50 +0000
 
@@ -171,7 +171,7 @@ libamxt (0.1.69) unstable; urgency=medium
 
 libamxt (0.1.68) unstable; urgency=medium
 
-  * Issue: HOP-2086 [WNC] Keyboard arrows not working within ubus-cli on serial
+  * [WNC] Keyboard arrows not working within ubus-cli on serial
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 16 Feb 2023 10:17:56 +0000
@@ -184,7 +184,7 @@ libamxt (0.1.67) unstable; urgency=medium
 
 libamxt (0.1.66) unstable; urgency=medium
 
-  * Issue: HOP-2664 [AMX][CLI] Scripting: ubus-cli or ba-cli doesn't output anything without a pseudo-terminal
+  * [AMX][CLI] Scripting: ubus-cli or ba-cli doesn't output anything without a pseudo-terminal
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Feb 2023 10:41:29 +0000
@@ -299,7 +299,7 @@ libamxt (0.1.48) unstable; urgency=medium
 
 libamxt (0.1.47) unstable; urgency=medium
 
-  * Issue: #10 A quoted string must always be interpreted as a string
+  * A quoted string must always be interpreted as a string
 
  -- SAH bot <sahbot@softathome.com>  Wed, 22 Jun 2022 09:27:08 +0000
 
@@ -323,7 +323,7 @@ libamxt (0.1.44) unstable; urgency=medium
 
 libamxt (0.1.43) unstable; urgency=medium
 
-  * Issue: #9 The command parser does not parse embedded string correctly
+  * The command parser does not parse embedded string correctly
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 19 May 2022 15:18:21 +0000
@@ -360,7 +360,7 @@ libamxt (0.1.38) unstable; urgency=medium
 
 libamxt (0.1.37) unstable; urgency=medium
 
-  * Issue: #8 Command value parser ignores single or double quotes for values
+  * Command value parser ignores single or double quotes for values
 
  -- SAH bot <sahbot@softathome.com>  Thu, 16 Dec 2021 16:40:26 +0000
 
@@ -413,7 +413,7 @@ libamxt (0.1.29) unstable; urgency=medium
 
 libamxt (0.1.28) unstable; urgency=medium
 
-  * Issue: #6 Generate junit xml files with unit-tests
+  * Generate junit xml files with unit-tests
   * Issue: ambiorix/libraries/libamxt#6 Generate junit xml files with unit-tests
 
  -- SAH bot <sahbot@softathome.com>  Tue, 07 Sep 2021 05:12:10 +0000
@@ -426,7 +426,7 @@ libamxt (0.1.27) unstable; urgency=medium
 
 libamxt (0.1.26) unstable; urgency=medium
 
-  * Issue: #5 Auto detect file descriptor of terminal
+  * Auto detect file descriptor of terminal
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 02 Aug 2021 12:02:26 +0000
 
@@ -462,7 +462,7 @@ libamxt (0.1.21) unstable; urgency=medium
 
 libamxt (0.1.20) unstable; urgency=medium
 
-  * Issue: HOP-237 [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+  * [tr181 plugins][makefile] Dangerous clean target for all tr181 components
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 08 Jun 2021 08:43:58 +0000
@@ -493,9 +493,9 @@ libamxt (0.1.16) unstable; urgency=medium
 
 libamxt (0.1.15) unstable; urgency=medium
 
-  * Issue: #3 Use common macros from libamxc
+  * Use common macros from libamxc
   * Update dependencies in .gitlab-ci.yml
-  * Issue: HOP-188 Enable auto opensourcing
+  * Enable auto opensourcing
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 04 May 2021 07:41:31 +0000
 
@@ -514,13 +514,13 @@ libamxt (0.1.13) unstable; urgency=medium
 
 libamxt (0.1.12) unstable; urgency=medium
 
-  * Issue: HOP-155  remove fakeroot dependency on host to build WRT image 
+  *  remove fakeroot dependency on host to build WRT image 
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 15 Apr 2021 19:58:40 +0000
 
 libamxt (0.1.11) unstable; urgency=medium
 
-  * Issue: HOP-130 Move copybara to baf
+  * Move copybara to baf
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 08 Apr 2021 20:19:00 +0000
 

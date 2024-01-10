@@ -262,7 +262,6 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             }
             if(add_value) {
                 rv = amxt_values_set(values, key, helper, type == AMXC_VAR_ID_CSTRING);
-                type = AMXC_VAR_ID_ANY;
                 amxt_cmd_triml(args, ' ');
             }
             goto exit;
@@ -289,7 +288,6 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
             }
             if(add_value) {
                 rv = amxt_values_set(values, key, helper, type == AMXC_VAR_ID_CSTRING);
-                type = AMXC_VAR_ID_ANY;
                 amxt_cmd_triml(args, ' ');
             }
             goto exit;
@@ -330,6 +328,8 @@ static int amxt_cmd_parse_values_impl(amxc_var_t* args,
         free(part);
         part = amxt_cmd_pop_part(args);
     }
+
+    amxc_string_resolve_esc(helper);
 
     if(!amxc_string_is_empty(helper)) {
         if(amxc_var_type_of(values) == AMXC_VAR_ID_HTABLE) {
