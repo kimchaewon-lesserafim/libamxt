@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.27 - 2024-02-06(09:32:12 +0000)
+
+### Other
+
+- CLONE - Functional issues linked to parenthesis escaping in the data model
+
 ## Release v0.2.26 - 2024-01-10(10:34:50 +0000)
 
 ### Fixes

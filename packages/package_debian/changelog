@@ -1,3 +1,9 @@
+libamxt (0.2.27) unstable; urgency=medium
+
+  * CLONE - Functional issues linked to parenthesis escaping in the data model
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 06 Feb 2024 09:32:12 +0000
+
 libamxt (0.2.26) unstable; urgency=medium
 
   * [amx-cli] Allow proper escaping of variable in cli for input and display
