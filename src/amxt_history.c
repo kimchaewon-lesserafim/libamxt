@@ -72,7 +72,7 @@ int amxt_hist_init(amxt_hist_t* const hist) {
     when_failed(amxc_var_init(&hist->history), exit);
     when_failed(amxc_var_set_type(&hist->history, AMXC_VAR_ID_LIST), exit);
     hist->current_pos = 0;
-    hist->max = 20;
+    hist->max = 40;
 
     retval = 0;
 
