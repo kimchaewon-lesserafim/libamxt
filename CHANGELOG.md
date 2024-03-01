@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.28 - 2024-03-01(09:39:05 +0000)
+
+### Other
+
+- [cli]Always add last command at the bottom of the history
+
 ## Release v0.2.27 - 2024-02-06(09:32:12 +0000)
 
 ### Other
