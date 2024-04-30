@@ -1,3 +1,9 @@
+libamxt (1.0.0) unstable; urgency=medium
+
+  * Avoid g++ compiler warning for new .add_value variant function pointer
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 30 Apr 2024 07:03:41 +0000
+
 libamxt (0.2.28) unstable; urgency=medium
 
   * [cli]Always add last command at the bottom of the history

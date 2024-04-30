@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.0 - 2024-04-30(07:03:41 +0000)
+
+### Other
+
+- Avoid g++ compiler warning for new .add_value variant function pointer
+
 ## Release v0.2.28 - 2024-03-01(09:39:05 +0000)
 
 ### Other
