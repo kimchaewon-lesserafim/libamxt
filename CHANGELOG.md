@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.1 - 2025-03-04(09:20:25 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- - [amx-cli] Pseudo terminal not properly closed on exit: O_NONBLOCK flag is kept on stdout
+
 ## Release v1.0.0 - 2024-04-30(07:03:41 +0000)
 
 ### Other

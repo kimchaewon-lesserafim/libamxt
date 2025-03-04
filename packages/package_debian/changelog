@@ -1,3 +1,10 @@
+libamxt (1.0.1) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * - [amx-cli] Pseudo terminal not properly closed on exit: O_NONBLOCK flag is kept on stdout
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 04 Mar 2025 09:20:26 +0000
+
 libamxt (1.0.0) unstable; urgency=medium
 
   * Avoid g++ compiler warning for new .add_value variant function pointer
