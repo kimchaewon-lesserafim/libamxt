@@ -241,6 +241,7 @@ exit:
 
 int amxt_tty_close(amxt_tty_t** tty) {
     int retval = -1;
+    int fd = 1;
 
     when_null(tty, exit);
     when_null(*tty, exit);
@@ -254,6 +255,9 @@ int amxt_tty_close(amxt_tty_t** tty) {
     amxt_hist_clean(&(*tty)->history);
     amxp_sigmngr_delete(&(*tty)->sigmngr);
     amxt_prompt_clean(&(*tty)->prompt);
+
+    fd = (*tty)->tty_fd;
+    close(fd);
 
     free(*tty);
     *tty = NULL;
