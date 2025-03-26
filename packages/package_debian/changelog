@@ -1,3 +1,9 @@
+libamxt (1.0.2) unstable; urgency=medium
+
+  * build hosttools in openwrt environment iso distillery
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 26 Mar 2025 14:36:09 +0000
+
 libamxt (1.0.1) unstable; urgency=medium
 
   * adapt synt to prpl-foundation
