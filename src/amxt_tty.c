@@ -233,8 +233,12 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     retval = 0;
 
 exit:
-    if((tty != NULL) && (retval != 0)) {
-        amxt_tty_close(tty);
+    if(retval != 0) {
+        if(tty != NULL) {
+            amxt_tty_close(tty);
+        } else if(fd != -1) {
+            close(fd);
+        }
     }
     return retval;
 }
