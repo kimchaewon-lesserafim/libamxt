@@ -398,6 +398,7 @@ int amxt_tty_get_cursor_row(const amxt_tty_t* const tty) {
 
     x = buf + 2;
     y = strchr(x, ';');
+    when_null(y, exit);
     y[0] = 0;
     y++;
 
