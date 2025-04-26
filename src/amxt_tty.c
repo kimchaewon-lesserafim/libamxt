@@ -69,6 +69,7 @@
 #include <errno.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <limits.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -458,34 +459,63 @@ exit:
 
 ssize_t amxt_read(int fd, char* buf, size_t bufsize) {
     ssize_t n = 0;
-    size_t used_bytes = 0;
-    size_t max_used_bytes = bufsize - 1;
+    ssize_t used_bytes = 0;
+    size_t max_used_bytes = 0;
 
+    if((bufsize == 0) || (bufsize > SSIZE_MAX)) {
+        used_bytes = -EINVAL; // Prevent underflow
+        goto exit;
+    }
+
+    max_used_bytes = bufsize - 1;
     memset(buf, 0, bufsize);
 
-    // read into buffer
+    // Initial read
     n = read(fd, buf, max_used_bytes);
-    when_true_status(n <= 0, exit, used_bytes = n);
+    if(n < 0) {
+        used_bytes = -errno;
+        goto exit;
+    }
+    if(n == 0) {
+        used_bytes = 0;
+        goto exit;
+    }
+
     used_bytes = n;
 
+    // Handle escape sequences requiring multiple reads
+    //
     // When using the serial interface control key sequence don't come all at
     // once, multiple reads are needed.
     // Before reading again, just wait a short time, otherwise there are
     // no bytes
     // Only wait for more when it is a start of an escape sequence
-    while(n > 0 && buf[0] == 0x1b) {
-        usleep(1000); // wait 1 msecs before reading again
+    while((size_t) used_bytes < max_used_bytes && buf[0] == 0x1b) {
+        usleep(1000); // Wait 1 ms before reading again
+
         n = read(fd, buf + used_bytes, max_used_bytes - used_bytes);
-        if(n >= 0) {
-            used_bytes += n;
-        } else {
-            if(errno != EAGAIN) {
-                used_bytes = n;
-                goto exit;
+        if(n < 0) {
+            if((errno == EINTR) || (errno == EAGAIN)) {
+                continue;        // Retry if interrupted or device busy
             }
+            used_bytes = -errno; // Return error code
+            break;
         }
+        if(n == 0) {
+            break; // No more data
+        }
+
+        if((size_t) n > max_used_bytes - used_bytes) { // Prevent overflow
+            used_bytes = -EINVAL;
+            break;
+        }
+
+        used_bytes += n;
     }
-    buf[used_bytes] = 0;
+
+    if((size_t) used_bytes < max_used_bytes) {
+        buf[used_bytes] = 0; // Null-terminate safely
+    }
 
 exit:
     return used_bytes;
