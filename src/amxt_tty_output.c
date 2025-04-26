@@ -139,10 +139,10 @@ ssize_t amxt_tty_vwritef(const amxt_tty_t* tty,
     char* buffer = NULL;
     va_list copy;
 
+    va_copy(copy, args);
     when_null(tty, exit);
     when_null(fmt, exit);
 
-    va_copy(copy, args);
     size_needed = vsnprintf(NULL, 0, fmt, args);
 
     buffer = (char*) malloc(size_needed + 1);
@@ -156,6 +156,7 @@ ssize_t amxt_tty_vwritef(const amxt_tty_t* tty,
     retval = bytes_written;
 
 exit:
+    va_end(copy);
     return retval;
 }
 
