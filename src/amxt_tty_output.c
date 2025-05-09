@@ -92,9 +92,9 @@ ssize_t amxt_tty_write_raw(const amxt_tty_t* const tty,
         int flags = fcntl(STDOUT_FILENO, F_GETFL);
         // make sure that the write is done blocking.
         // this will ensure that the full buffer is written before continuing
-        fcntl(STDOUT_FILENO, F_SETFL, flags & ~O_NONBLOCK);
+        when_failed(fcntl(STDOUT_FILENO, F_SETFL, flags & ~O_NONBLOCK), exit);
         ssize = write(STDOUT_FILENO, buf, n);
-        fcntl(STDOUT_FILENO, F_SETFL, flags);
+        when_failed(fcntl(STDOUT_FILENO, F_SETFL, flags), exit);
     }
 
 exit:
@@ -139,10 +139,10 @@ ssize_t amxt_tty_vwritef(const amxt_tty_t* tty,
     char* buffer = NULL;
     va_list copy;
 
+    va_copy(copy, args);
     when_null(tty, exit);
     when_null(fmt, exit);
 
-    va_copy(copy, args);
     size_needed = vsnprintf(NULL, 0, fmt, args);
 
     buffer = (char*) malloc(size_needed + 1);
@@ -156,6 +156,7 @@ ssize_t amxt_tty_vwritef(const amxt_tty_t* tty,
     retval = bytes_written;
 
 exit:
+    va_end(copy);
     return retval;
 }
 

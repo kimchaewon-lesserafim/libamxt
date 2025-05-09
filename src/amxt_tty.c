@@ -233,8 +233,12 @@ int amxt_tty_open(amxt_tty_t** tty, int fd) {
     retval = 0;
 
 exit:
-    if((tty != NULL) && (retval != 0)) {
-        amxt_tty_close(tty);
+    if(retval != 0) {
+        if(tty != NULL) {
+            amxt_tty_close(tty);
+        } else if(fd != -1) {
+            close(fd);
+        }
     }
     return retval;
 }
@@ -370,6 +374,7 @@ int amxt_tty_get_cursor_column(const amxt_tty_t* const tty) {
 
     x = buf + 2;
     y = strchr(x, ';');
+    when_null(y, exit);
     y[0] = 0;
     y++;
 
@@ -398,6 +403,7 @@ int amxt_tty_get_cursor_row(const amxt_tty_t* const tty) {
 
     x = buf + 2;
     y = strchr(x, ';');
+    when_null(y, exit);
     y[0] = 0;
     y++;
 
