@@ -1,3 +1,9 @@
+libamxt (1.0.10) unstable; urgency=medium
+
+  * [CLI][AMX] cli not responding
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 May 2025 09:27:48 +0000
+
 libamxt (1.0.9) unstable; urgency=medium
 
 

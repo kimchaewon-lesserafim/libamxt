@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.10 - 2025-05-09(09:27:47 +0000)
+
+### Other
+
+- [CLI][AMX] cli not responding
+
 ## Release v1.0.9 - 2025-04-26(09:08:38 +0000)
 
 ## Release v1.0.8 - 2025-04-26(08:55:40 +0000)
