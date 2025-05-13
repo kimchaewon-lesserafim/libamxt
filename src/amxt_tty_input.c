@@ -185,6 +185,7 @@ ssize_t amxt_tty_read(amxt_tty_t* const tty) {
     memset(&buf, 0, sizeof(buf));
 
     n = amxt_read(tty->tty_fd, buf, sizeof(buf));
+    when_true(n <= 0, exit);
 
     // loop over input buffer and handle key strokes
     for(ssize_t buf_pos = 0; buf_pos < n; buf_pos++) {
